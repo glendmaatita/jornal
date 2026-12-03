@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Link, useSearch } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import {
@@ -83,6 +83,7 @@ export function AccountsPage() {
   const [filter, setFilter] = useState<AccountFilter>("ENABLED")
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState<AccountDraft>(EMPTY_DRAFT)
+  const formRef = useRef<HTMLDivElement>(null)
   const writable = isCompanyWritable()
 
   const visibleAccounts = useMemo(() => accounts.filter((account) => {
@@ -138,7 +139,24 @@ export function AccountsPage() {
   const beginEditing = (account: Account) => {
     setEditingId(account.id)
     setDraft(draftFrom(account))
-    window.scrollTo({ top: 0, behavior: "smooth" })
+    window.requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }))
+  }
+
+  const removeAccount = async (account: Account) => {
+    const confirmed = await dialog.confirm({
+      title: `Hapus rekening ${account.name}?`,
+      description: "Rekening akan dihapus permanen bila belum dipakai transaksi. Untuk menyimpan histori, pilih Nonaktifkan.",
+      confirmLabel: "Hapus rekening",
+      tone: "destructive",
+    })
+    if (!confirmed) return
+    try {
+      deleteAccount(account.id)
+      if (editingId === account.id) resetForm()
+      invalidate()
+    } catch (cause) {
+      await dialog.alert({ title: "Rekening belum bisa dihapus", description: cause instanceof Error ? cause.message : "Gagal menghapus rekening." })
+    }
   }
 
   const saveAccount = () => {
@@ -173,11 +191,11 @@ export function AccountsPage() {
         <p className="text-sm text-muted-foreground">Kelola identitas rekening dan lihat mutasi uang masuk-keluar.</p>
       </div>
 
-      {writable && <Card>
+      {writable && <div ref={formRef} className="scroll-mt-24"><Card>
         <CardContent className="space-y-3 p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight">
             {editingId ? <Pencil className="size-4 text-primary" aria-hidden="true" /> : <Plus className="size-4 text-primary" aria-hidden="true" />}
-            {editingId ? "Edit rekening" : "Tambah rekening"}
+            {editingAccount ? `Edit rekening · ${editingAccount.name}` : "Tambah rekening"}
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField label="Nama rekening" icon={Landmark} value={draft.name} onChange={(name) => setDraft((current) => ({ ...current, name }))} placeholder="Contoh: BCA Operasional" />
@@ -219,7 +237,7 @@ export function AccountsPage() {
             <p className="text-xs text-muted-foreground">Aktifkan “Lacak lokasi uang” di <Link to="/settings" className="font-semibold text-primary underline">Pengaturan</Link> agar saldo rekening masuk ke Safe To Spend.</p>
           )}
         </CardContent>
-      </Card>}
+      </Card></div>}
 
       <div className="flex items-end justify-between gap-3">
         <div><h2 className="font-semibold">Daftar rekening</h2><p className="text-xs text-muted-foreground">Rekening nonaktif tetap menyimpan histori mutasi.</p></div>
@@ -237,15 +255,18 @@ export function AccountsPage() {
                 ? "relative min-w-0 rounded-[10px] after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[10px] after:border-2 after:border-primary"
                 : "relative min-w-0 rounded-[10px]"}
             >
-              <Card className="h-full transition-colors hover:border-primary/50"><CardContent className="relative flex items-start justify-between gap-3 p-5">
+              <Card className="h-full transition-colors hover:border-primary/50"><CardContent className={`relative flex items-start justify-between gap-3 p-5 ${writable ? "pb-14" : ""}`}>
                 <Link to="/accounts" search={{ account: account.id }} className="absolute inset-0 rounded-[10px]" aria-label={`Lihat mutasi ${account.name}`} />
                 <span className="pointer-events-none min-w-0">
                   <span className="flex items-center gap-2"><span className="block truncate font-semibold">{account.name}</span>{!isAccountEnabled(account) && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Nonaktif</span>}</span>
                   <span className="block text-xs text-muted-foreground">{account.bankName || ACCOUNT_TYPES.find((item) => item.value === account.type)?.label}{account.accountNumber ? ` · ${account.accountNumber}` : ""}</span>
                   {account.accountHolder && <span className="block truncate text-xs text-muted-foreground">a.n. {account.accountHolder}</span>}
                 </span>
-                <span className={`pointer-events-none shrink-0 text-right ${writable ? "pr-8" : ""}`}><span className="block text-sm font-semibold tabular-nums">{formatRupiah(currentAccountBalance(account, transactions))}</span><span className="text-xs text-muted-foreground">saldo saat ini</span></span>
-                {writable && <Button variant="ghost" size="icon" className="absolute right-2 top-2 z-30 size-8 bg-white/90" aria-label={`Edit ${account.name}`} title={`Edit ${account.name}`} onClick={() => beginEditing(account)}><Pencil aria-hidden="true" /></Button>}
+                <span className="pointer-events-none shrink-0 text-right"><span className="block text-sm font-semibold tabular-nums">{formatRupiah(currentAccountBalance(account, transactions))}</span><span className="text-xs text-muted-foreground">saldo saat ini</span></span>
+                {writable && <div className="absolute bottom-2 right-2 z-30 flex gap-1">
+                  <Button variant="ghost" size="sm" aria-label={`Edit ${account.name}`} onClick={() => beginEditing(account)}><Pencil className="size-4" aria-hidden="true" />Edit</Button>
+                  <Button variant="ghost" size="sm" aria-label={`Hapus ${account.name}`} onClick={() => void removeAccount(account)}><Trash2 className="size-4" aria-hidden="true" />Hapus</Button>
+                </div>}
               </CardContent></Card>
             </div>
           ))}
@@ -260,7 +281,7 @@ export function AccountsPage() {
               {writable && <div className="flex gap-1">
                 <Button variant="ghost" size="sm" onClick={() => beginEditing(selected)}><Pencil className="size-4" aria-hidden="true" />Edit</Button>
                 <Button variant="ghost" size="sm" onClick={() => toggleAccount(selected)}>{isAccountEnabled(selected) ? <Power className="size-4" aria-hidden="true" /> : <CheckCircle2 className="size-4" aria-hidden="true" />}{isAccountEnabled(selected) ? "Nonaktifkan" : "Aktifkan"}</Button>
-                <Button variant="ghost" size="sm" aria-label={`Hapus ${selected.name}`} onClick={() => void dialog.confirm({ title: `Hapus rekening ${selected.name}?`, description: "Rekening akan dihapus permanen bila belum dipakai transaksi. Untuk menyimpan histori, pilih Nonaktifkan.", confirmLabel: "Hapus rekening", tone: "destructive" }).then((confirmed) => { if (confirmed) { deleteAccount(selected.id); invalidate() } })}><Trash2 className="size-4" aria-hidden="true" /></Button>
+                <Button variant="ghost" size="sm" onClick={() => void removeAccount(selected)}><Trash2 className="size-4" aria-hidden="true" />Hapus</Button>
               </div>}
             </div>
             {mutations.length === 0 ? <p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada mutasi untuk rekening ini.</p> : (
