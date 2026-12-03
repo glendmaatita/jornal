@@ -12,9 +12,10 @@ routerAdd("POST", "/api/jornal/invoicing/customers", (event) => {
     const replay = h.replayCommand(tx, tenantId, companyId, epoch, commandKey, "CREATE_CUSTOMER", hash)
     if (replay) { response = replay.body; status = replay.status; return }
     const input = h.customerInput(body)
+    const npwpDocument = input.pkp_status ? h.customerDocumentInput(body.npwpDocument) : null
     if (input.normalized_email && tx.findRecordsByFilter("invoice_customers", "tenant_id = {:tenant} && company_id = {:company} && data_epoch = {:epoch} && normalized_email = {:email}", "", 1, 0, { tenant: tenantId, company: companyId, epoch, email: input.normalized_email }).length) throw new ApiError(409, "Email pelanggan sudah digunakan pada company ini")
     const warnings = []; const samePhone = input.normalized_phone ? tx.findRecordsByFilter("invoice_customers", "tenant_id = {:tenant} && company_id = {:company} && data_epoch = {:epoch} && normalized_phone = {:phone} && status = 'ACTIVE'", "", 3, 0, { tenant: tenantId, company: companyId, epoch, phone: input.normalized_phone }) : []; const sameName = tx.findRecordsByFilter("invoice_customers", "tenant_id = {:tenant} && company_id = {:company} && data_epoch = {:epoch} && name = {:name} && status = 'ACTIVE'", "", 3, 0, { tenant: tenantId, company: companyId, epoch, name: input.name }); if (samePhone.length) warnings.push("Telepon sama dengan pelanggan aktif lain"); if (sameName.length) warnings.push("Nama sama dengan pelanggan aktif lain")
-    const record = new Record(tx.findCollectionByNameOrId("invoice_customers"), { tenant_id: tenantId, company_id: companyId, data_epoch: epoch, ...input, status: "ACTIVE", revision: 1 })
+    const record = new Record(tx.findCollectionByNameOrId("invoice_customers"), { tenant_id: tenantId, company_id: companyId, data_epoch: epoch, ...input, npwp_document: npwpDocument, status: "ACTIVE", revision: 1 })
     tx.save(record); response = { customer: h.customerResponse(record), warnings }
     h.audit(tx, tenantId, companyId, epoch, tenantId, "customer-created", "customer", record.id, commandKey, "", null, response.customer)
     h.saveCommand(tx, tenantId, companyId, epoch, commandKey, "CREATE_CUSTOMER", hash, status, response)
@@ -47,6 +48,15 @@ routerAdd("GET", "/api/jornal/invoicing/customers/{id}", (event) => {
   return event.json(200, { customer: h.customerResponse(customer), invoices: invoices.map(h.invoiceResponse), summary: { invoiceCount: invoices.length, paidTotal: invoices.reduce((sum, item) => sum + item.getInt("paid_amount"), 0), unpaidTotal: invoices.filter((item) => item.getString("status") === "UNPAID").reduce((sum, item) => sum + item.getInt("grand_total") - item.getInt("paid_amount"), 0) } })
 }, $apis.requireAuth())
 
+routerAdd("GET", "/api/jornal/invoicing/customers/{id}/npwp-document", (event) => {
+  const h = require(`${__hooks}/invoice_helpers.js`); const query = event.requestInfo().query || {}
+  const scope = h.requestScope(event, query, false)
+  const customer = h.ownedRecord($app, "invoice_customers", event.request.pathValue("id"), scope.tenantId, scope.companyId, scope.epoch, "Pelanggan")
+  const document = h.json(customer, "npwp_document", null)
+  if (!document || !document.contentBase64) throw new ApiError(404, "Dokumen NPWP tidak ditemukan")
+  return event.json(200, { filename: document.filename, mimeType: document.mimeType, contentBase64: document.contentBase64 })
+}, $apis.requireAuth())
+
 routerAdd("PATCH", "/api/jornal/invoicing/customers/{id}", (event) => {
   const h = require(`${__hooks}/invoice_helpers.js`); const body = h.jsonBody(event); const scope = h.requestScope(event, body, true); const key = h.requireCommand(body); const hash = h.commandHash("UPDATE_CUSTOMER", body); let response
   $app.runInTransaction((tx) => {
@@ -54,8 +64,10 @@ routerAdd("PATCH", "/api/jornal/invoicing/customers/{id}", (event) => {
     const record = h.ownedRecord(tx, "invoice_customers", event.request.pathValue("id"), scope.tenantId, scope.companyId, scope.epoch, "Pelanggan")
     if (record.getInt("revision") !== Number(body.expectedRevision)) throw new ApiError(409, "Pelanggan telah berubah")
     const before = h.customerResponse(record); const input = h.customerInput(body)
+    const npwpDocument = input.pkp_status ? (body.npwpDocument ? h.customerDocumentInput(body.npwpDocument) : h.json(record, "npwp_document", null)) : null
+    if (input.pkp_status && !npwpDocument) throw new ApiError(400, "Dokumen NPWP wajib diunggah")
     if (input.normalized_email) { const duplicate = tx.findRecordsByFilter("invoice_customers", "tenant_id = {:tenant} && company_id = {:company} && data_epoch = {:epoch} && normalized_email = {:email} && id != {:id}", "", 1, 0, { tenant: scope.tenantId, company: scope.companyId, epoch: scope.epoch, email: input.normalized_email, id: record.id }); if (duplicate.length) throw new ApiError(409, "Email pelanggan sudah digunakan pada company ini") }
-    Object.entries(input).forEach(([name, value]) => record.set(name, value)); record.set("revision", record.getInt("revision") + 1); tx.save(record); response = { customer: h.customerResponse(record) }
+    Object.entries(input).forEach(([name, value]) => record.set(name, value)); record.set("npwp_document", npwpDocument); record.set("revision", record.getInt("revision") + 1); tx.save(record); response = { customer: h.customerResponse(record) }
     h.audit(tx, scope.tenantId, scope.companyId, scope.epoch, scope.tenantId, "customer-updated", "customer", record.id, key, String(body.reason || ""), before, response.customer); h.saveCommand(tx, scope.tenantId, scope.companyId, scope.epoch, key, "UPDATE_CUSTOMER", hash, 200, response)
   }); return event.json(200, response)
 }, $apis.requireAuth())

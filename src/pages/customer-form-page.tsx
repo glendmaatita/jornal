@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
-import { AlertTriangle, Contact, Hash, Map, MapPin, Mail, Phone, Save, User, UserPen, UserPlus, type LucideIcon } from "lucide-react"
+import { AlertTriangle, Contact, FileUp, Hash, Map, MapPin, Mail, Phone, Save, User, UserPen, UserPlus, type LucideIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -9,7 +9,15 @@ import { createCustomer, getCustomer, OFFLINE_INVOICE_SYNCED_EVENT, queueCustome
 import { clearMirroredState, mirrorState, restoreState } from "@/lib/local-db"
 import { getDataScope } from "@/lib/store"
 
-const empty = { name: "", email: "", phone: "", addressLine1: "", addressLine2: "", district: "", city: "", province: "", postalCode: "" }
+const empty = { name: "", email: "", phone: "", addressLine1: "", addressLine2: "", district: "", city: "", province: "", postalCode: "", pkpStatus: false, npwp: "" }
+type TextKey = Exclude<keyof typeof empty, "pkpStatus">
+
+async function encodeFile(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  let binary = ""
+  for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000))
+  return btoa(binary)
+}
 
 function initialCustomerDraft(storageKey: string, customerId?: string) {
   if (customerId) return { form: empty, restored: false }
@@ -27,6 +35,8 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
   const [draftReady, setDraftReady] = useState(Boolean(customerId || initial.restored))
   const userEditedDraft = useRef(false)
   const [revision, setRevision] = useState(0)
+  const [npwpFile, setNpwpFile] = useState<File | null>(null)
+  const [existingNpwpFile, setExistingNpwpFile] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
@@ -48,7 +58,8 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
     if (!customerId) return
     void getCustomer(customerId)
       .then(({ customer }) => {
-        setForm({ name: customer.name, email: customer.email || "", phone: customer.phone || "", addressLine1: customer.addressLine1 || "", addressLine2: customer.addressLine2 || "", district: customer.district || "", city: customer.city || "", province: customer.province || "", postalCode: customer.postalCode || "" })
+        setForm({ name: customer.name, email: customer.email || "", phone: customer.phone || "", addressLine1: customer.addressLine1 || "", addressLine2: customer.addressLine2 || "", district: customer.district || "", city: customer.city || "", province: customer.province || "", postalCode: customer.postalCode || "", pkpStatus: customer.pkpStatus, npwp: customer.npwp || "" })
+        setExistingNpwpFile(customer.npwpDocument?.filename || null)
         setRevision(customer.revision)
       })
       .catch((cause) => setError(String(cause)))
@@ -75,7 +86,7 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
     return () => window.removeEventListener(OFFLINE_INVOICE_SYNCED_EVENT, onSynced)
   }, [customerId, formStorageKey, navigate, returnTo])
 
-  const field = (key: keyof typeof form, label: string, icon: LucideIcon, required = false) => (
+  const field = (key: TextKey, label: string, icon: LucideIcon, required = false) => (
     <TextField label={label} icon={icon} value={form[key]} onChange={(value) => { userEditedDraft.current = true; setForm((current) => ({ ...current, [key]: value })) }} required={required} />
   )
 
@@ -84,12 +95,15 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
     setError("")
     setNotice("")
     try {
+      if (form.pkpStatus && !form.npwp.trim()) throw new Error("NPWP wajib diisi untuk pelanggan PKP.")
+      if (form.pkpStatus && !npwpFile && !existingNpwpFile) throw new Error("Unggah dokumen NPWP pelanggan PKP.")
+      const input = { ...form, npwpDocument: form.pkpStatus && npwpFile ? { filename: npwpFile.name, contentBase64: await encodeFile(npwpFile) } : undefined }
       if (!customerId && navigator.onLine === false) {
-        await queueCustomerCreate(form, formStorageKey)
+        await queueCustomerCreate(input, formStorageKey)
         setNotice("Pelanggan disimpan di perangkat dan akan ditambahkan otomatis saat kembali online.")
         return
       }
-      const result = customerId ? await updateCustomer(customerId, { ...form, expectedRevision: revision }) : await createCustomer(form)
+      const result = customerId ? await updateCustomer(customerId, { ...input, expectedRevision: revision }) : await createCustomer(input)
       if (!customerId) {
         try { localStorage.removeItem(formStorageKey) } catch { /* durable cleanup follows */ }
         await clearMirroredState(formStorageKey).catch(() => undefined)
@@ -100,7 +114,8 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
       const message = cause instanceof Error ? cause.message : "Pelanggan gagal disimpan"
       const connectivityFailure = cause instanceof TypeError || /failed to fetch|network|offline|load failed/i.test(message)
       if (!customerId && connectivityFailure) {
-        await queueCustomerCreate(form, formStorageKey)
+        const input = { ...form, npwpDocument: form.pkpStatus && npwpFile ? { filename: npwpFile.name, contentBase64: await encodeFile(npwpFile) } : undefined }
+        await queueCustomerCreate(input, formStorageKey)
         setNotice("Koneksi terputus. Pelanggan diamankan di perangkat dan akan ditambahkan saat online.")
         return
       }
@@ -116,7 +131,7 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
     <div className="space-y-4 pb-8">
       <div>
         <h1 className="flex items-center gap-2 text-2xl"><HeadingIcon className="size-5 text-primary" aria-hidden="true" />{customerId ? "Edit pelanggan" : "Tambah pelanggan"}</h1>
-        <p className="text-sm text-muted-foreground">Informasi kontak dan alamat.</p>
+        <p className="text-sm text-muted-foreground">Informasi kontak, alamat, dan pajak pelanggan.</p>
       </div>
       {error && <p className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{error}</p>}
       {notice && <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800" role="status">{notice}</p>}
@@ -135,6 +150,23 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
             {field("province", "Provinsi", Map)}
             {field("postalCode", "Kode pos", Hash)}
           </div>
+          <h2 className="mt-2 flex items-center gap-2 font-semibold"><Hash className="size-4 text-primary" aria-hidden="true" />Informasi Pajak</h2>
+          <label className="flex items-center gap-3 rounded-xl border p-3 text-sm font-medium">
+            <input type="checkbox" checked={form.pkpStatus} onChange={(event) => { userEditedDraft.current = true; setForm((current) => ({ ...current, pkpStatus: event.target.checked })) }} />
+            Pelanggan berstatus PKP
+          </label>
+          {form.pkpStatus && <>
+            {field("npwp", "NPWP", Hash, true)}
+            <div className="space-y-2">
+              <label htmlFor="customer-npwp-file" className="flex items-center gap-2 text-sm font-medium"><FileUp className="size-4" aria-hidden="true" />Upload dokumen NPWP <span className="text-red-600">*</span></label>
+              <input id="customer-npwp-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="block w-full rounded-xl border p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-1.5" onChange={(event) => {
+                const file = event.target.files?.[0] || null
+                if (file && (file.size > 2_097_152 || !["application/pdf", "image/jpeg", "image/png"].includes(file.type))) { setError("Dokumen NPWP harus PDF, JPG, atau PNG, maksimal 2 MB."); event.target.value = ""; setNpwpFile(null); return }
+                setError(""); setNpwpFile(file)
+              }} />
+              <p className="text-xs text-muted-foreground">PDF, JPG, atau PNG · maksimal 2 MB. {npwpFile ? `Dipilih: ${npwpFile.name}` : existingNpwpFile ? `Tersimpan: ${existingNpwpFile}` : ""}</p>
+            </div>
+          </>}
         </CardContent>
       </Card>
       <Button className="w-full" disabled={busy || !form.name.trim()} onClick={() => void save()}>

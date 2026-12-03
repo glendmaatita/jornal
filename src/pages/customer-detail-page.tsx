@@ -1,17 +1,30 @@
+import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { CircleCheck, Clock, FilePlus2, FileText, History, Mail, MapPin, Pencil, Phone, User } from "lucide-react"
+import { CircleCheck, Clock, Download, FilePlus2, FileText, History, Mail, MapPin, Pencil, Phone, User } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
 import { formatInvoiceNumber, formatRupiah } from "@/lib/format"
-import { getCustomer } from "@/lib/invoice-client"
+import { getCustomer, getCustomerNpwpDocument } from "@/lib/invoice-client"
 
 export function CustomerDetailPage({ customerId }: { customerId: string }) {
+  const [documentError, setDocumentError] = useState("")
   const { data, isLoading, error } = useQuery({ queryKey: ["invoice", "customer", customerId], queryFn: () => getCustomer(customerId) })
   if (isLoading) return <p>Memuat…</p>
   if (error || !data) return <p className="text-red-700">{String(error || "Pelanggan tidak ditemukan")}</p>
   const { customer, summary, invoices } = data
   const address = [customer.addressLine1, customer.addressLine2, customer.district, customer.city, customer.province, customer.postalCode].filter(Boolean).join(", ")
+  const downloadNpwp = async () => {
+    setDocumentError("")
+    try {
+      const document = await getCustomerNpwpDocument(customerId)
+      const bytes = Uint8Array.from(atob(document.contentBase64), (char) => char.charCodeAt(0))
+      const url = URL.createObjectURL(new Blob([bytes], { type: document.mimeType }))
+      const link = window.document.createElement("a")
+      link.href = url; link.download = document.filename; link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    } catch (cause) { setDocumentError(cause instanceof Error ? cause.message : "Dokumen NPWP gagal diunduh") }
+  }
 
   return (
     <div className="space-y-4 pb-8">
@@ -39,6 +52,7 @@ export function CustomerDetailPage({ customerId }: { customerId: string }) {
           <p className={address ? "" : "text-muted-foreground"}>{address || "Alamat belum diisi"}</p>
         </CardContent>
       </Card>
+      {customer.pkpStatus && <Card><CardContent className="space-y-2 p-4"><h2 className="font-semibold">Informasi Pajak · PKP</h2><p className="text-sm">NPWP: {customer.npwp || "Belum diisi"}</p>{customer.npwpDocument && <button type="button" onClick={() => void downloadNpwp()} className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--link)]"><Download className="size-4" aria-hidden="true" />Unduh NPWP · {customer.npwpDocument.filename}</button>}{documentError && <p className="text-sm text-red-700" role="alert">{documentError}</p>}</CardContent></Card>}
       <h2 className="flex items-center gap-2 font-semibold"><History className="size-4 text-primary" aria-hidden="true" />Riwayat invoice ({summary.invoiceCount})</h2>
       {invoices.map((invoice) => (
         <Link key={invoice.id} to="/invoices/$invoiceId" params={{ invoiceId: invoice.id }} className="flex items-center gap-3 rounded-xl border bg-white p-3">

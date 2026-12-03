@@ -223,6 +223,34 @@ integrationTest(
     const customerId = String(
       (customer.data.customer as Record<string, unknown>).id,
     );
+    const npwpPdf = btoa("%PDF-1.4\nNPWP test document")
+    const pkpCustomer = await send("/api/jornal/invoicing/customers", {
+      method: "POST",
+      headers: headers(owner.token),
+      body: JSON.stringify({ ...base, commandKey: "customer-pkp", name: "Pelanggan PKP", pkpStatus: true, npwp: "1234567890123456", npwpDocument: { filename: "npwp.pdf", contentBase64: npwpPdf } }),
+    })
+    expect(pkpCustomer.response.status).toBe(201)
+    const pkp = pkpCustomer.data.customer as Record<string, unknown>
+    expect(pkp.pkpStatus).toBe(true)
+    expect(pkp.npwp).toBe("1234567890123456")
+    expect((pkp.npwpDocument as Record<string, unknown>).filename).toBe("npwp.pdf")
+    expect(JSON.stringify(pkp)).not.toContain(npwpPdf)
+    const npwpDocumentResponse = await send(`/api/jornal/invoicing/customers/${pkp.id}/npwp-document?companyId=${companyId}&dataEpoch=1`, { headers: headers(owner.token) })
+    expect(npwpDocumentResponse.response.status).toBe(200)
+    expect(npwpDocumentResponse.data.contentBase64).toBe(npwpPdf)
+    const editedPkp = await send(`/api/jornal/invoicing/customers/${pkp.id}`, {
+      method: "PATCH", headers: headers(owner.token),
+      body: JSON.stringify({ ...base, commandKey: "customer-pkp-edit", expectedRevision: pkp.revision, name: "Pelanggan PKP Diedit", pkpStatus: true, npwp: "9876543210123456" }),
+    })
+    expect(editedPkp.response.status).toBe(200)
+    expect((editedPkp.data.customer as Record<string, unknown>).npwp).toBe("9876543210123456")
+    const retainedDocument = await send(`/api/jornal/invoicing/customers/${pkp.id}/npwp-document?companyId=${companyId}&dataEpoch=1`, { headers: headers(owner.token) })
+    expect(retainedDocument.data.contentBase64).toBe(npwpPdf)
+    const missingDocument = await send("/api/jornal/invoicing/customers", {
+      method: "POST", headers: headers(owner.token),
+      body: JSON.stringify({ ...base, commandKey: "customer-pkp-missing-document", name: "PKP tanpa dokumen", pkpStatus: true, npwp: "1234567890123456" }),
+    })
+    expect(missingDocument.response.status).toBe(400)
     const draftBody = {
       ...base,
       commandKey: "draft-1",

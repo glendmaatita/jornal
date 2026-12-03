@@ -32,11 +32,25 @@ function customerInput(body) {
   const email = requireText(body.email, "Email", 255, false)
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError(400, "Format email tidak valid")
   const phone = requireText(body.phone, "Telepon", 50, false)
+  const pkpStatus = body.pkpStatus === true
+  const npwp = pkpStatus ? requireText(body.npwp, "NPWP", 32, true) : ""
   return {
     name: requireText(body.name, "Nama pelanggan", 255, true), email, normalized_email: normalize(email), phone, normalized_phone: normalizePhone(phone),
+    pkp_status: pkpStatus, npwp,
     address_line1: requireText(body.addressLine1, "Alamat", 255, false), address_line2: requireText(body.addressLine2, "Alamat", 255, false),
     district: requireText(body.district, "Kecamatan", 255, false), city: requireText(body.city, "Kota", 255, false), province: requireText(body.province, "Provinsi", 255, false), postal_code: requireText(body.postalCode, "Kode pos", 30, false),
   }
+}
+function customerDocumentInput(value) {
+  if (!value || typeof value !== "object") throw new ApiError(400, "Dokumen NPWP wajib diunggah")
+  const encoded = String(value.contentBase64 || "")
+  if (!encoded || encoded.length > 2_800_000) throw new ApiError(413, "Dokumen NPWP maksimal 2 MB")
+  const documents = require(`${__hooks}/document_helpers.js`)
+  const bytes = documents.bytesFromBase64(encoded)
+  if (!bytes.length || bytes.length > 2_097_152) throw new ApiError(413, "Dokumen NPWP maksimal 2 MB")
+  const mimeType = documents.detect(bytes)
+  if (!["application/pdf", "image/jpeg", "image/png"].includes(mimeType)) throw new ApiError(415, "Dokumen NPWP harus PDF, JPG, atau PNG")
+  return { filename: requireText(value.filename, "Nama file NPWP", 255, true).replace(/[^a-zA-Z0-9._ -]/g, "_"), mimeType, byteSize: bytes.length, contentBase64: encoded }
 }
 function paymentInstructionsInput(value) {
   if (!Array.isArray(value)) throw new ApiError(400, "Daftar rekening pembayaran tidak valid")
@@ -100,12 +114,15 @@ function ownedRecord(app, collection, id, tenantId, companyId, epoch, label) {
   return record
 }
 function customerResponse(record) {
+  const document = json(record, "npwp_document", null)
   return {
     id: record.id, tenantId: record.getString("tenant_id"), companyId: record.getString("company_id"), dataEpoch: record.getInt("data_epoch"),
     name: record.getString("name"), email: record.getString("email") || null, phone: record.getString("phone") || null,
     addressLine1: record.getString("address_line1") || null, addressLine2: record.getString("address_line2") || null,
     district: record.getString("district") || null, city: record.getString("city") || null, province: record.getString("province") || null,
-    postalCode: record.getString("postal_code") || null, status: record.getString("status"), revision: record.getInt("revision"),
+    postalCode: record.getString("postal_code") || null, pkpStatus: record.getBool("pkp_status"), npwp: record.getString("npwp") || null,
+    npwpDocument: document ? { filename: document.filename, mimeType: document.mimeType, byteSize: document.byteSize } : null,
+    status: record.getString("status"), revision: record.getInt("revision"),
     createdAt: record.getString("created"), updatedAt: record.getString("updated"),
   }
 }
@@ -309,4 +326,4 @@ function ensureSettings(tx, tenantId, companyId, epoch, senderName) {
   return settings
 }
 
-module.exports = { int, proportionalAmount, DEFAULT_UNITS, activePaymentInstructions, audit, calculateInvoice, commandHash, customerInput, customerResponse, ensureSettings, findAllRecords, findCommand, invoiceDraftData, invoiceInput, invoiceNumberForDisplay, invoiceRecordedTax, reallocateInvoicePayments, invoiceResponse, invoiceResponseWithContactFallback, isoDate, json, jsonBody, normalize, normalizePhone, ownedCompany, ownedRecord, paymentInstructionsInput, paymentResponse, replayCommand, requestScope, requireCommand, requireText, saveCommand, settingsResponse, stableStringify, unitResponse }
+module.exports = { int, proportionalAmount, DEFAULT_UNITS, activePaymentInstructions, audit, calculateInvoice, commandHash, customerDocumentInput, customerInput, customerResponse, ensureSettings, findAllRecords, findCommand, invoiceDraftData, invoiceInput, invoiceNumberForDisplay, invoiceRecordedTax, reallocateInvoicePayments, invoiceResponse, invoiceResponseWithContactFallback, isoDate, json, jsonBody, normalize, normalizePhone, ownedCompany, ownedRecord, paymentInstructionsInput, paymentResponse, replayCommand, requestScope, requireCommand, requireText, saveCommand, settingsResponse, stableStringify, unitResponse }

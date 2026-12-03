@@ -59,7 +59,10 @@ export type CustomerCreateInput = Omit<
   | "revision"
   | "createdAt"
   | "updatedAt"
->;
+  | "npwpDocument"
+  | "pkpStatus"
+  | "npwp"
+> & { pkpStatus?: boolean; npwp?: string | null; npwpDocument?: { filename: string; contentBase64: string } | null };
 
 function scope() {
   const company = activeCompany();
@@ -129,6 +132,11 @@ export function getCustomer(id: string) {
     ),
   );
 }
+export function getCustomerNpwpDocument(id: string) {
+  return send<{ filename: string; mimeType: string; contentBase64: string }>(
+    `/api/jornal/invoicing/customers/${encodeURIComponent(id)}/npwp-document?${query(scope())}`,
+  );
+}
 export function createCustomer(
   input: CustomerCreateInput,
 ) {
@@ -139,7 +147,7 @@ export function createCustomer(
 }
 export function updateCustomer(
   id: string,
-  input: Partial<InvoiceCustomer> & { expectedRevision: number },
+  input: Partial<CustomerCreateInput> & { expectedRevision: number },
 ) {
   return send<{ customer: InvoiceCustomer }>(
     `/api/jornal/invoicing/customers/${encodeURIComponent(id)}`,

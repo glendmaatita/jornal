@@ -23,6 +23,9 @@ export interface InvoiceCustomer {
   city: string | null
   province: string | null
   postalCode: string | null
+  pkpStatus: boolean
+  npwp: string | null
+  npwpDocument: { filename: string; mimeType: string; byteSize: number } | null
   status: InvoiceCustomerStatus
   revision: number
   createdAt: string

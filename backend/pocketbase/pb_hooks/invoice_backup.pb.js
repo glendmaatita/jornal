@@ -26,7 +26,7 @@ routerAdd(
         },
       );
     const customers = scoped("invoice_customers").map((record) =>
-      backupHelpers.exportRecord(record, h),
+      backupHelpers.exportRecord(record, h, ["npwp_document"]),
     );
     const units = scoped("invoice_units", "sort_order,id").map((record) =>
       backupHelpers.exportRecord(record, h),
@@ -392,6 +392,9 @@ routerAdd(
             "city",
             "province",
             "postal_code",
+            "pkp_status",
+            "npwp",
+            "npwp_document",
             "status",
             "revision",
           ]);
