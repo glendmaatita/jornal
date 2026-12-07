@@ -212,6 +212,8 @@ integrationTest(
         commandKey: "customer-1",
         name: "Pelanggan A",
         email: "A@EXAMPLE.COM",
+        phone: "0813 3272 7791",
+        city: "Jombang",
         postalCode: "00123",
       }),
     });
@@ -230,6 +232,28 @@ integrationTest(
       body: JSON.stringify({ ...base, commandKey: "customer-pkp", name: "Pelanggan PKP", pkpStatus: true, npwp: "1234567890123456", npwpDocument: { filename: "npwp.pdf", contentBase64: npwpPdf } }),
     })
     expect(pkpCustomer.response.status).toBe(201)
+    for (const term of ["PELANGGAN A", "a@example.com", "JoMbAnG", "0813 3272", "  pelanggan a  "]) {
+      const result = await send(`/api/jornal/invoicing/customers?${new URLSearchParams({ companyId, dataEpoch: "1", search: term })}`, { headers: headers(owner.token) })
+      expect(result.response.status).toBe(200)
+      expect((result.data.items as { id: string }[]).map((item) => item.id)).toEqual([customerId])
+    }
+    for (const term of ["tidak ditemukan", "' || name != ''"]) {
+      const result = await send(`/api/jornal/invoicing/customers?${new URLSearchParams({ companyId, dataEpoch: "1", search: term })}`, { headers: headers(owner.token) })
+      expect(result.response.status).toBe(200)
+      expect(result.data.items).toEqual([])
+      expect(result.data.totalItems).toBe(0)
+    }
+    const customerPages: string[] = []
+    for (const page of [1, 2]) {
+      const result = await send(`/api/jornal/invoicing/customers?companyId=${companyId}&dataEpoch=1&page=${page}&perPage=1`, { headers: headers(owner.token) })
+      expect(result.response.status).toBe(200)
+      expect(result.data.page).toBe(page)
+      expect(result.data.totalItems).toBe(2)
+      expect(result.data.totalPages).toBe(2)
+      expect((result.data.items as { id: string }[]).length).toBe(1)
+      customerPages.push((result.data.items as { id: string }[])[0].id)
+    }
+    expect(customerPages).toEqual([customerId, (pkpCustomer.data.customer as { id: string }).id])
     const pkp = pkpCustomer.data.customer as Record<string, unknown>
     expect(pkp.pkpStatus).toBe(true)
     expect(pkp.npwp).toBe("1234567890123456")

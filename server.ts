@@ -178,6 +178,9 @@ const server = Bun.serve({
       try {
         const upstream = await fetch(new URL(pathAndQuery, pocketBaseOrigin), {
           method: request.method,
+          // Inspect the callback redirect before fetch follows it and discards
+          // its Location header; the dashboard cannot close a /pb popup.
+          redirect: url.pathname === "/pb/api/oauth2-redirect" ? "manual" : "follow",
           headers: request.headers,
           body: request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer(),
           signal: AbortSignal.timeout(30_000),

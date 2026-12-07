@@ -31,7 +31,15 @@ routerAdd("GET", "/api/jornal/invoicing/customers", (event) => {
   let filter = "tenant_id = {:tenant} && company_id = {:company} && data_epoch = {:epoch} && status = {:status}"
   const params = { tenant: tenantId, company: companyId, epoch, status }
   const needle = String(query.search || "").trim().toLowerCase()
-  if (needle) { filter += " && (LOWER(name) ~ {:needle} || normalized_email ~ {:needle} || normalized_phone ~ {:needle} || LOWER(city) ~ {:needle})"; params.needle = needle }
+  // PocketBase filters accept field comparisons, not SQL LOWER() calls.
+  // The ~ operator already matches text without regard to letter case.
+  if (needle) {
+    const phoneNeedle = h.normalizePhone(needle)
+    filter += " && (name ~ {:needle} || normalized_email ~ {:needle} || city ~ {:needle}"
+    if (phoneNeedle) { filter += " || normalized_phone ~ {:phoneNeedle}"; params.phoneNeedle = phoneNeedle }
+    filter += ")"
+    params.needle = needle
+  }
   const all = h.findAllRecords($app, "invoice_customers", filter, "name,id", params)
   const items = all.slice((page - 1) * perPage, page * perPage).map((record) => {
     const customer = h.customerResponse(record)
