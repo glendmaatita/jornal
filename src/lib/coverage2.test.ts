@@ -437,11 +437,12 @@ describe("final coverage residuals", () => {
 
   test("insights with three months of data proceeds past guard (trends)", () => {
     const transactions = [
+      makeTransaction({ transactionDate: "2026-06-10", amount: 1_000_000, classification: "REVENUE" }),
       makeTransaction({ transactionDate: "2026-07-10", amount: 1_000_000, classification: "REVENUE" }),
       makeTransaction({ transactionDate: "2026-08-10", amount: 1_000_000, classification: "REVENUE" }),
       makeTransaction({ transactionDate: "2026-09-10", amount: 1_000_000, classification: "REVENUE" }),
     ]
-    const result = generateInsights(transactions, 3, new Date("2026-09-15T00:00:00"))
+    const result = generateInsights(transactions, 4, new Date("2026-09-15T00:00:00"))
     expect(result.sufficientData).toBe(true)
   })
 })

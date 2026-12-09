@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 
 import { computeSnapshotAsOf, stsHistory, stsWeeklyChange } from "./history"
-import { detectRecurring, generateInsights, monthlyTrends, MIN_MONTHS_FOR_INSIGHTS } from "./trends"
+import { detectRecurring, generateInsights, isRecurringCandidateRecent, monthlyTrends, MIN_MONTHS_FOR_INSIGHTS } from "./trends"
 import { computeTaxOverviewAsOf, taxAlerts } from "./tax"
 import type { Account, BusinessProfile, Reserve, Transaction } from "./types"
 
@@ -102,15 +102,27 @@ describe("recurring detection", () => {
     ]
     expect(detectRecurring(transactions)).toHaveLength(0)
   })
+
+  test("does not suggest patterns that stopped more than two months ago", () => {
+    const candidate = detectRecurring([
+      makeTransaction({ transactionDate: "2026-06-01", amount: 1_000_000, description: "Sewa" }),
+      makeTransaction({ transactionDate: "2026-07-01", amount: 1_000_000, description: "Sewa" }),
+      makeTransaction({ transactionDate: "2026-08-01", amount: 1_000_000, description: "Sewa" }),
+    ], "2026-12-09")[0]
+    expect(isRecurringCandidateRecent(candidate, "2026-12-09")).toBe(false)
+    expect(isRecurringCandidateRecent(candidate, "2026-10-09")).toBe(true)
+  })
 })
 
 // ── automated insights (§39) ──
 
 function monthSeries(): Transaction[] {
-  // Jul: 100M revenue, 40M expense; Aug: 90M revenue, 55M expense (+37% marketing-ish);
+  // Jun supplies a third complete month; Jul: 100M revenue, 40M expense;
+  // Aug: 90M revenue, 55M expense (+37% marketing-ish);
   // Sep (current, partial): 95M revenue, 30M expense
   const out: Transaction[] = []
   const months = [
+    { m: "06", revenue: 100_000_000, expense: 40_000_000 },
     { m: "07", revenue: 100_000_000, expense: 40_000_000 },
     { m: "08", revenue: 90_000_000, expense: 55_000_000 },
     { m: "09", revenue: 95_000_000, expense: 30_000_000 },
@@ -156,6 +168,16 @@ describe("automated insights", () => {
     )
     const result = generateInsights(transactions, 6, new Date("2026-09-15T00:00:00"))
     expect(result.insights.some((insight) => insight.text.includes("berturut-turut"))).toBe(true)
+  })
+
+  test("does not compare empty recent months or count a partial month as a streak", () => {
+    const old = monthSeries().filter((transaction) => transaction.transactionDate < "2026-08-01")
+    const result = generateInsights(old, 6, new Date("2026-09-15T00:00:00"))
+    expect(result.sufficientData).toBe(false)
+    expect(result.insights).toHaveLength(0)
+
+    const partial = monthSeries().filter((transaction) => transaction.transactionDate >= "2026-07-01")
+    expect(generateInsights(partial, 6, new Date("2026-09-15T00:00:00")).sufficientData).toBe(false)
   })
 })
 

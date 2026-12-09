@@ -83,6 +83,14 @@ export interface RecurringCandidate {
   lastDate: string // most recent occurrence (YYYY-MM-DD)
 }
 
+/** A monthly pattern needs a transaction in the current or previous two months. */
+export function isRecurringCandidateRecent(candidate: RecurringCandidate, asOf = todayIsoDate()): boolean {
+  const [lastYear, lastMonth] = candidate.lastDate.split("-").map(Number)
+  const [year, month] = asOf.split("-").map(Number)
+  const gap = (year - lastYear) * 12 + month - lastMonth
+  return gap >= 0 && gap <= 2
+}
+
 function recurringKey(description: string): string {
   return description
     .toLowerCase()
@@ -159,16 +167,18 @@ function percentChange(current: number, previous: number): number | null {
  */
 export function generateInsights(transactions: Transaction[], months = 6, now = new Date()): { insights: FinancialInsight[]; sufficientData: boolean } {
   const series = monthlyTrends(transactions, months, now)
-  const monthsWithData = series.filter((point) => point.moneyIn > 0 || point.moneyOut > 0).length
-  if (monthsWithData < MIN_MONTHS_FOR_INSIGHTS) {
+  // The final point is still in progress. Require three complete months with
+  // activity, including both months used for the comparison.
+  const complete = series.slice(0, -1)
+  const hasData = (point: MonthlyPoint) => point.moneyIn > 0 || point.moneyOut > 0
+  const monthsWithData = complete.filter(hasData).length
+  const current = complete.at(-1)
+  const previous = complete.at(-2)
+  if (monthsWithData < MIN_MONTHS_FOR_INSIGHTS || !current || !previous || !hasData(current) || !hasData(previous)) {
     return { insights: [], sufficientData: false }
   }
 
   const insights: FinancialInsight[] = []
-  // Compare the last two complete months (index length-1 is the in-progress month).
-  // monthsWithData >= 3 guarantees at least 3 series points, so both exist.
-  const current = series[series.length - 2]
-  const previous = series[series.length - 3]
 
   const currentLabel = monthLabel(current.key)
   const previousLabel = monthLabel(previous.key)
@@ -217,8 +227,8 @@ export function generateInsights(transactions: Transaction[], months = 6, now = 
 
   // Consecutive positive net cashflow (§39 example)
   let consecutive = 0
-  for (let index = series.length - 1; index >= 0; index--) {
-    if (series[index].net > 0) consecutive++
+  for (let index = complete.length - 1; index >= 0; index--) {
+    if (complete[index].net > 0 && hasData(complete[index])) consecutive++
     else break
   }
   if (consecutive >= 3) {
