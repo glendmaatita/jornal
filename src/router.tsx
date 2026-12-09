@@ -10,6 +10,7 @@ const AppShell = lazy(() => import("@/components/app-shell").then((m) => ({ defa
 const LoginPage = lazy(() => import("@/pages/login-page").then((m) => ({ default: m.LoginPage })))
 const OnboardingPage = lazy(() => import("@/pages/onboarding-page").then((m) => ({ default: m.OnboardingPage })))
 const InsightsPage = lazy(() => import("@/pages/insights-page").then((m) => ({ default: m.InsightsPage })))
+const GeneralJournalPage = lazy(() => import("@/pages/general-journal-page").then((m) => ({ default: m.GeneralJournalPage })))
 const SafeToSpendPage = lazy(() => import("@/pages/safe-to-spend-page").then((m) => ({ default: m.SafeToSpendPage })))
 const ForecastPage = lazy(() => import("@/pages/forecast-page").then((m) => ({ default: m.ForecastPage })))
 const SettingsPage = lazy(() => import("@/pages/settings-page").then((m) => ({ default: m.SettingsPage })))
@@ -293,6 +294,8 @@ const insightsRoute = createRoute({
   component: InsightsPage,
 })
 
+const generalJournalRoute = createRoute({ getParentRoute: () => appLayoutRoute, path: "/journal", component: GeneralJournalPage })
+
 const safeToSpendRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "/safe-to-spend",
@@ -347,6 +350,7 @@ const routeTree = rootRoute.addChildren([
     transactionEditRoute,
     taxRoute,
     insightsRoute,
+    generalJournalRoute,
     safeToSpendRoute,
     forecastRoute,
     settingsRoute,

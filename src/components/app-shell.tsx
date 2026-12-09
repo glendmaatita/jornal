@@ -175,7 +175,7 @@ export function AppShell() {
           </div>
         )}
         <Suspense fallback={<PageLoading />}>
-          {settingsQuery.isPending ? <PageLoading /> : settingsQuery.isError ? <p role="alert">Pengaturan pembukuan gagal dimuat. Muat ulang aplikasi.</p> : auditMode && !pathname.startsWith("/companies") ? <AuditBookWorkspace key={`${company?.id}:${pathname}`} pathname={pathname} /> : <Outlet />}
+          {settingsQuery.isPending ? <PageLoading /> : settingsQuery.isError ? <p role="alert">Pengaturan pembukuan gagal dimuat. Muat ulang aplikasi.</p> : auditMode && pathname !== "/journal" && !pathname.startsWith("/companies") ? <AuditBookWorkspace key={`${company?.id}:${pathname}`} pathname={pathname} /> : <Outlet />}
         </Suspense>
       </main>
 

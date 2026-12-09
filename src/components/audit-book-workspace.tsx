@@ -91,6 +91,7 @@ export function AuditBookWorkspace({ pathname }: { pathname: string }) {
   return <div className="space-y-4 pb-8">
     <header><h1 className="text-xl font-semibold">{title} · Audit</h1><p className="mt-1 text-xs text-muted-foreground">Saldo awal Rp0 · hanya transaksi bertanda · tampilan laporan</p></header>
     <nav className="flex flex-wrap gap-2 text-sm" aria-label="Laporan audit">
+      <Link to="/journal">Jurnal Umum</Link>
       <Link to="/">Ringkasan</Link><Link to="/transactions">Transaksi</Link><Link to="/accounts">Rekening</Link><Link to="/tax">Pajak</Link><Link to="/safe-to-spend">Safe To Spend</Link><Link to="/forecast">Proyeksi</Link><Link to="/receivables">Piutang</Link><Link to="/settings">Pengaturan</Link>
     </nav>
 

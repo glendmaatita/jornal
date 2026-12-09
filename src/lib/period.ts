@@ -1,6 +1,6 @@
 // Period helpers (prd.md §10.1)
 
-import { MONTHS } from "@/lib/month-names"
+import { MONTHS } from "./month-names"
 
 export interface Period {
   label: string

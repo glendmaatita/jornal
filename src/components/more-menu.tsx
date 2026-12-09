@@ -1,11 +1,12 @@
 import { useEffect, useId, useState } from "react"
 import { createPortal } from "react-dom"
 import { Link } from "@tanstack/react-router"
-import { Download, Eye, EyeOff, Inbox, LogOut, Menu, Settings, Users, Wallet, X } from "lucide-react"
+import { BookOpen, Download, Eye, EyeOff, Inbox, LogOut, Menu, Settings, Users, Wallet, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 const links = [
+  { to: "/journal", label: "Jurnal Umum", icon: BookOpen },
   { to: "/customers", label: "Pelanggan", icon: Users },
   { to: "/tax", label: "Pajak", icon: Wallet },
   { to: "/inbox", label: "Inbox dokumen", icon: Inbox },

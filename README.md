@@ -43,6 +43,21 @@ bun run build
 bun run preview
 ```
 
+## General journal
+
+Open **Menu → Jurnal Umum** (`/journal`) for a chronological debit/credit report
+derived from existing cash transactions. Choose this week, this month, or an
+inclusive custom date range; presets run through today. The report and native
+`.xlsx` export follow the active actual/audit book, including archived viewing
+overrides. Excel contains numeric amounts, transaction references and total
+formulas. Exports always include the complete filtered report, including entries
+beyond the page's visible batch.
+
+Accounts are inferred from transaction classifications and categories, with
+separate invoice revenue, tax and overpayment lines when those allocations are
+available. This report does not create adjustment entries or repost stored
+opening balances. Unclassified entries are marked for review.
+
 ## Audit book
 
 Settings → **Pembukuan audit** switches the active company to an isolated,
