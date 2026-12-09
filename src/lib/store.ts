@@ -392,6 +392,23 @@ export function loadTransactions(): Transaction[] {
   return read<Transaction[]>(KEYS.transactions, []).map(normalizeTransaction)
 }
 
+/** Change book membership without changing financial or server-owned fields. */
+export function setTransactionAuditIncluded(id: string, included: boolean): Transaction {
+  assertCompanyWritable()
+  if (typeof included !== "boolean") throw new Error("Penanda audit tidak valid")
+  const transactions = loadTransactions()
+  const index = transactions.findIndex((transaction) => transaction.id === id)
+  if (index < 0) throw new Error("Transaksi tidak ditemukan")
+  const updated = { ...transactions[index], auditIncluded: included, updatedAt: nowIso() }
+  validateFinancialRecord("transactions", updated)
+  transactions[index] = updated
+  persistTransactions(transactions)
+  appendTransactionVersion(updated)
+  emitFinancialEvent("TRANSACTION_UPDATED")
+  schedulePocketBaseSync()
+  return updated
+}
+
 function persistTransactions(transactions: Transaction[]) {
   write(KEYS.transactions, transactions.map(normalizeTransaction))
 }
@@ -583,6 +600,7 @@ export function duplicateTransaction(id: string): Transaction | null {
   if (!source) return null
   const rest: Omit<Transaction, "id" | "createdAt" | "updatedAt"> = {
     ...source,
+    auditIncluded: false,
     description: `${source.description} (salinan)`,
     // A duplicate is a new entry draft for today; the original remains
     // unchanged and the user can edit the copy before saving it.
@@ -882,7 +900,9 @@ export function loadSettings(): AppSettings {
 
 export function saveSettings(settings: AppSettings) {
   assertCompanyWritable()
+  validateFinancialRecord("settings", settings)
   write(KEYS.settings, settings)
+  emitFinancialEvent("SETTINGS_UPDATED")
   schedulePocketBaseSync()
 }
 

@@ -43,6 +43,32 @@ bun run build
 bun run preview
 ```
 
+## Audit book
+
+Settings → **Pembukuan audit** switches the active company to an isolated,
+read-only report view. It defaults to off. Select transactions with **Kelola
+tanda audit** in the transaction list, or the audit checkbox in the transaction
+form/detail. The actual book always retains every transaction.
+
+Audit balances start at zero. Account balances, cash flow, revenue, expenses,
+receivables, tax projections, Safe To Spend, forecasts and trends use only
+transactions whose `auditIncluded` flag is explicitly `true`. Actual opening
+balances, reserves, unpaid invoice balances, tax obligations and historical
+snapshots are excluded. Invoice/customer report views show selected ledger
+payments; operational editing is available after switching to the actual book.
+CSV exports contain only selected audit transactions in the selected period.
+Archived companies can switch between actual and audit reports using a
+company-scoped session preference. This does not write company settings or
+enqueue synchronization, and survives navigation and reloads in the same tab.
+
+The setting and markers use existing company-scoped JSON records, sync and
+backup formats; no database migration is needed. Deploy the updated PocketBase
+hooks together with the frontend so audit markers can also be synced on locked
+invoice/document transactions. This exception permits only the membership flag
+and timestamp to change; financial fields and operational links stay locked.
+
+Browser verification: `POCKETBASE_BIN=/path/to/pocketbase bunx playwright test e2e/audit-book.e2e.ts`.
+
 ## Docker
 
 ```bash

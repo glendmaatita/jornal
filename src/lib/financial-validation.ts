@@ -24,6 +24,7 @@ export function validateFinancialRecord(entity: string, candidate: unknown): voi
     for (const key of ["lastCheckedBalance", "lastCheckInDelta"]) if (value[key] != null) assertMoney(value[key], key, -Number.MAX_SAFE_INTEGER)
   }
   if (entity === "transactions") {
+    if (value.auditIncluded !== undefined && typeof value.auditIncluded !== "boolean") throw new Error("Penanda audit tidak valid")
     if (value.classificationConfidence != null && (typeof value.classificationConfidence !== "number" || !Number.isFinite(value.classificationConfidence) || value.classificationConfidence < 0 || value.classificationConfidence > 1)) throw new Error("Keyakinan klasifikasi tidak valid")
     for (const key of ["invoiceRevenueAmount", "invoiceTaxAmount", "invoiceOverpaidAmount"]) {
       if (value[key] == null) continue
@@ -37,6 +38,7 @@ export function validateFinancialRecord(entity: string, candidate: unknown): voi
     if (value.createdCount != null) assertMoney(value.createdCount, "Jumlah transaksi")
   }
   if (entity === "settings") {
+    if (value.auditMode !== undefined && typeof value.auditMode !== "boolean") throw new Error("Mode audit tidak valid")
     for (const key of ["autoAccept", "needsReview"]) if (typeof value[key] !== "number" || !Number.isFinite(value[key]) || (value[key] as number) < 0 || (value[key] as number) > 1) throw new Error("Ambang klasifikasi tidak valid")
     if ((value.needsReview as number) > (value.autoAccept as number)) throw new Error("Ambang review melebihi ambang otomatis")
   }

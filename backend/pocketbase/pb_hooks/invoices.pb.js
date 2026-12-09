@@ -359,7 +359,7 @@ routerAdd("POST", "/api/jornal/invoicing/payments/{id}/correct", (event) => {
     let ledgerRecord; try { ledgerRecord = tx.findFirstRecordByFilter("jornal_records", "business_id = {:tenant} && company_id = {:company} && data_epoch = {:epoch} && entity = 'transactions' && app_id = {:id}", { tenant: scope.tenantId, company: scope.companyId, epoch: scope.epoch, id: payment.getString("ledger_transaction_id") }) } catch { throw new ApiError(409, "Transaksi pembayaran tidak ditemukan") }
     let ledgerTransaction = h.json(ledgerRecord, "payload", {}); const origin = payment.getString("origin")
     if (origin === "CREATED") { ledgerTransaction = { ...ledgerTransaction, lifecycle: "REVERSED", reversedAt: new Date().toISOString(), reversalReason: reason, updatedAt: new Date().toISOString() }; ledgerRecord.set("payload", ledgerTransaction); ledgerRecord.set("deleted_at", new Date().toISOString()); ledgerRecord.set("revision", ledgerRecord.getInt("revision") + 1); tx.save(ledgerRecord) }
-    else { const original = h.json(payment, "original_ledger_snapshot", null); if (!original) throw new ApiError(409, "Snapshot transaksi sebelum link tidak tersedia"); ledgerTransaction = original; ledgerRecord.set("payload", original); ledgerRecord.set("revision", ledgerRecord.getInt("revision") + 1); tx.save(ledgerRecord) }
+    else { const original = h.json(payment, "original_ledger_snapshot", null); if (!original) throw new ApiError(409, "Snapshot transaksi sebelum link tidak tersedia"); ledgerTransaction = { ...original, auditIncluded: ledgerTransaction.auditIncluded === true, updatedAt: new Date().toISOString() }; ledgerRecord.set("payload", ledgerTransaction); ledgerRecord.set("revision", ledgerRecord.getInt("revision") + 1); tx.save(ledgerRecord) }
     const now = new Date().toISOString()
     payment.set("status", "REVERSED"); payment.set("reversal_reason", reason); payment.set("reversed_at", now); payment.set("revision", payment.getInt("revision") + 1); tx.save(payment)
     const target = invoice.getInt("paid_amount") - payment.getInt("amount"); const changes = new Map()
@@ -415,6 +415,7 @@ routerAdd("POST", "/api/jornal/invoicing/invoices/{id}/set-paid-amount", (event)
         } else {
           updated = h.json(payment, "original_ledger_snapshot", null)
           if (!updated) throw new ApiError(409, "Snapshot transaksi sebelum link tidak tersedia")
+          updated = { ...updated, auditIncluded: transaction.auditIncluded === true, updatedAt: now }
         }
         ledger.set("payload", updated); ledger.set("revision", ledger.getInt("revision") + 1); tx.save(ledger)
         changes.set(payment.getString("ledger_transaction_id"), { transaction: updated, ledgerRevision: ledger.getInt("revision"), ledgerDeleted: payment.getString("origin") === "CREATED" })

@@ -31,6 +31,7 @@ import { faWallet } from "@fortawesome/free-solid-svg-icons/faWallet";
 
 import { Button } from "@/components/ui/button";
 import { useAppDialog } from "@/components/ui/app-dialog-context";
+import { AuditModeSetting } from "@/components/audit-mode-setting";
 import { CompanyLogoEditor } from "@/components/company-logo";
 import { PageLoading } from "@/components/loading-screen";
 import { Card, CardContent } from "@/components/ui/card";
@@ -370,6 +371,7 @@ export function SettingsPage() {
       </div>
 
       {/* Business / tax profile (§41) */}
+      <AuditModeSetting />
       <Card>
         <CardContent className="space-y-4 p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight">

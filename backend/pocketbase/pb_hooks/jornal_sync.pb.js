@@ -36,7 +36,7 @@ onRecordUpdateRequest((event) => {
   if (incomingRevision !== currentRevision + 1) {
     throw new ApiError(409, "Revision is out of date")
   }
-  validatePayloadReferences(event, company.id)
+  validatePayloadReferences(event, company.id, previous)
   event.next()
 })
 

@@ -619,7 +619,7 @@ function transactionPayloadForLocal(record: PocketBaseRecord, payload: Transacti
   }
   return {
     ...payload,
-    attachmentName: payload.attachmentName ?? record.attachment ?? null,
+    attachmentName: payload.attachmentName ?? (record.attachment || null),
     attachmentDataUrl: payload.attachmentDataUrl ?? null,
     attachmentRemoteUrl: payload.attachmentDataUrl?.startsWith("data:") ? null : stableRemoteFileUrl,
   }

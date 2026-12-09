@@ -12,7 +12,7 @@ import { formatRupiah, formatDateLong, formatInvoiceNumber } from "@/lib/format"
 import { getInvoice } from "@/lib/invoice-client"
 import { paymentMethodLabel } from "@/lib/payment-method"
 import { queryKeys, useAccountMap, useTransactions } from "@/lib/queries"
-import { deleteTransaction, duplicateTransaction, isCompanyWritable } from "@/lib/store"
+import { deleteTransaction, duplicateTransaction, isCompanyWritable, setTransactionAuditIncluded } from "@/lib/store"
 import { TAX_TREATMENTS } from "@/lib/tax"
 import { CLASSIFICATION_LABELS, type Transaction } from "@/lib/types"
 import { useAttachmentUrl } from "@/lib/use-attachment-url"
@@ -24,6 +24,13 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
   const queryClient = useQueryClient()
   const { data: transactions = [] } = useTransactions()
   const accountMap = useAccountMap()
+  const markAudit = useMutation({
+    mutationFn: async (included: boolean) => setTransactionAuditIncluded(transactionId, included),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<Transaction[]>(queryKeys.transactions, (items) => items?.map((item) => item.id === updated.id ? updated : item))
+      return queryClient.invalidateQueries({ queryKey: queryKeys.transactions })
+    },
+  })
 
   const transaction = transactions.find((candidate) => candidate.id === transactionId)
   const attachmentUrl = useAttachmentUrl(transaction?.attachmentDataUrl, transaction?.attachmentRemoteUrl)
@@ -76,6 +83,11 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
 
       <Card className="mt-3">
         <CardContent className="p-6">
+          <label className="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border bg-secondary/40 p-3 text-sm">
+            <input type="checkbox" className="mt-1 size-4" checked={markAudit.isPending ? markAudit.variables === true : transaction.auditIncluded === true} disabled={!writable || markAudit.isPending} onChange={(event) => markAudit.mutate(event.target.checked)} />
+            <span><strong className="block">Masukkan ke pembukuan audit</strong><span className="text-xs text-muted-foreground">Transaksi ini tetap tercatat di pembukuan aktual.</span></span>
+          </label>
+          {markAudit.isError && <p role="alert" className="mb-3 text-sm text-destructive">{markAudit.error.message}</p>}
           <p
             className={`text-4xl font-semibold tracking-tight tabular-nums ${
               transaction.direction === "MONEY_IN" && transaction.classification !== "INTERNAL_TRANSFER" ? "money-in" : ""

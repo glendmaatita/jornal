@@ -33,13 +33,14 @@ function ChartTable({ headers, rows }: { headers: string[]; rows: string[][] }) 
 export function BarChart({ data, height = 140, color = "var(--primary)", ariaLabel = "Grafik batang" }: { data: ChartDatum[]; height?: number; color?: string; ariaLabel?: string }) {
   const [selected, setSelected] = useState(data.length - 1)
   if (data.length === 0) return null
-  const active = Math.min(selected, data.length - 1)
-  const max = Math.max(...data.map((datum) => Math.abs(datum.value)), 1)
+  const active = Math.max(0, Math.min(selected, data.length - 1))
+  const maximum = Math.max(...data.map((datum) => Math.abs(datum.value)), 0)
+  const max = Math.max(maximum, 1)
   const barWidth = 100 / (data.length * 1.6)
 
   return (
     <div className="w-full" role="group" aria-label={ariaLabel}>
-      <div className="mb-1 text-right text-[11px] text-muted-foreground">Maks. {formatCompactRupiah(max)}</div>
+      <div className="mb-1 text-right text-[11px] text-muted-foreground">Maks. {formatCompactRupiah(maximum)}</div>
       <svg viewBox={`0 0 100 ${height}`} className="w-full" preserveAspectRatio="none" style={{ height }} aria-hidden="true">
         {data.map((datum, index) => {
           const barHeight = Math.max((Math.abs(datum.value) / max) * (height - 8), datum.value === 0 ? 0 : 1)
@@ -69,8 +70,9 @@ export function BarChart({ data, height = 140, color = "var(--primary)", ariaLab
 export function DualBarChart({ data, height = 140 }: { data: { label: string; in: number; out: number; partial?: boolean }[]; height?: number }) {
   const [selected, setSelected] = useState(data.length - 1)
   if (data.length === 0) return null
-  const active = Math.min(selected, data.length - 1)
-  const max = Math.max(...data.flatMap((datum) => [datum.in, datum.out]), 1)
+  const active = Math.max(0, Math.min(selected, data.length - 1))
+  const maximum = Math.max(...data.flatMap((datum) => [datum.in, datum.out]), 0)
+  const max = Math.max(maximum, 1)
   const groupWidth = 100 / data.length
   const barWidth = groupWidth * 0.3
 
@@ -112,7 +114,7 @@ export function DualBarChart({ data, height = 140 }: { data: { label: string; in
         <span className="flex items-center gap-1">
           <span className="inline-block size-2 rounded-full bg-primary" /> Keluar
         </span>
-        <span className="ml-auto">Maks. {formatCompactRupiah(max)}</span>
+        <span className="ml-auto">Maks. {formatCompactRupiah(maximum)}</span>
       </div>
       {data.some((datum) => datum.partial) && <p className="mt-1 text-[11px] text-muted-foreground">* Bulan berjalan, data sementara</p>}
       <ChartTable headers={["Bulan", "Masuk", "Keluar"]} rows={data.map((datum) => [datum.label + (datum.partial ? " (berjalan)" : ""), formatRupiah(datum.in), formatRupiah(datum.out)])} />
@@ -142,7 +144,7 @@ export function LineChart({ data, height = 100 }: { data: ChartDatum[]; height?:
       </svg>
       <div className="flex justify-between text-[11px] text-muted-foreground">
         <span>{data[0].label}</span>
-        <span>Maks. {formatCompactRupiah(max)}</span>
+        <span>Maks. {formatCompactRupiah(Math.max(...values))}</span>
         <span>{data[data.length - 1].label}</span>
       </div>
       <p className="mt-1 text-xs font-medium tabular-nums">{data[data.length - 1].label}: {formatRupiah(data[data.length - 1].value)}</p>

@@ -35,6 +35,7 @@ export function TransactionItem({ transaction }: { transaction: Transaction }) {
         <span className="flex items-start gap-1.5">
           <span className="line-clamp-2 break-words text-sm font-medium leading-snug">{transaction.description || "(tanpa deskripsi)"}</span>
           {needsReview && <HelpCircle className="mt-0.5 size-3.5 shrink-0 text-amber-600" aria-label="Perlu konfirmasi" />}
+          {transaction.auditIncluded === true && <Badge className="shrink-0 text-[10px]">Audit</Badge>}
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
           {[categoryName(transaction.categoryId), CLASSIFICATION_LABELS[transaction.classification]].filter(Boolean).join(" · ")}

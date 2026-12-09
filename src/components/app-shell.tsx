@@ -18,12 +18,15 @@ import { resetPocketBaseSyncState } from "@/lib/pocketbase-sync"
 import { disablePushNotifications } from "@/lib/push-client"
 import { setDataScope, setTenantScope } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import { useAuditBookView } from "@/lib/audit-book-view"
+import { AuditModeSetting } from "@/components/audit-mode-setting"
 
 // Deferred below the first paint: PocketBase sync + recurring rules pull in
 // the store/query/tax graph, which is not needed to render the shell.
 const DeferredEffects = lazy(() =>
   import("@/components/deferred-effects").then((m) => ({ default: m.DeferredEffects })),
 )
+const AuditBookWorkspace = lazy(() => import("@/components/audit-book-workspace").then((module) => ({ default: module.AuditBookWorkspace })))
 
 const tabs = [
   { to: "/", label: "Home", icon: HomeIcon, exact: true },
@@ -33,6 +36,7 @@ const tabs = [
 ] as const
 
 export function AppShell() {
+  const { settingsQuery, auditMode } = useAuditBookView()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -163,17 +167,19 @@ export function AppShell() {
       </header>
 
       <main className="mx-auto max-w-[600px] px-5 pt-5">
+        {auditMode && <div className="mb-4 rounded-xl border border-primary/30 bg-secondary p-3 text-sm" role="status"><strong>Pembukuan audit aktif</strong><p className="text-xs">Hanya transaksi bertanda · saldo awal Rp0</p><Link to="/settings" className="text-xs text-primary underline">Ubah pembukuan</Link></div>}
         {company?.status === "ARCHIVED" && (
           <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
             <strong>{company.name}</strong> diarsipkan. Data hanya dapat dilihat atau diekspor sampai company dipulihkan.
+            {!(auditMode && pathname === "/settings") && <div className="mt-3"><AuditModeSetting /></div>}
           </div>
         )}
         <Suspense fallback={<PageLoading />}>
-          <Outlet />
+          {settingsQuery.isPending ? <PageLoading /> : settingsQuery.isError ? <p role="alert">Pengaturan pembukuan gagal dimuat. Muat ulang aplikasi.</p> : auditMode && !pathname.startsWith("/companies") ? <AuditBookWorkspace key={`${company?.id}:${pathname}`} pathname={pathname} /> : <Outlet />}
         </Suspense>
       </main>
 
-      <BottomNav pathname={pathname} readOnly={company?.status === "ARCHIVED"} />
+      <BottomNav pathname={pathname} readOnly={company?.status === "ARCHIVED" || auditMode} auditMode={auditMode} />
       <PwaStatus />
       {showIosInstall && <div className="fixed inset-0 z-50 grid place-items-end bg-black/40 p-4 sm:place-items-center" role="dialog" aria-modal="true" aria-label="Panduan memasang aplikasi"><div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"><h2 className="text-lg font-bold">Pasang Jornal di iPhone/iPad</h2><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm"><li>Ketuk tombol <strong>Bagikan</strong> di Safari.</li><li>Pilih <strong>Tambahkan ke Layar Utama</strong>.</li><li>Buka Jornal dari ikon baru sebelum mengaktifkan notifikasi.</li></ol><Button className="mt-4 w-full" onClick={() => setShowIosInstall(false)}>Mengerti</Button></div></div>}
       <Suspense fallback={null}>
@@ -183,7 +189,7 @@ export function AppShell() {
   )
 }
 
-function BottomNav({ pathname, readOnly }: { pathname: string; readOnly: boolean }) {
+function BottomNav({ pathname, readOnly, auditMode }: { pathname: string; readOnly: boolean; auditMode: boolean }) {
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const firstActionRef = useRef<HTMLAnchorElement>(null)
   const isActive = (to: string, exact: boolean) => (exact ? pathname === to : pathname.startsWith(to))
@@ -211,7 +217,7 @@ function BottomNav({ pathname, readOnly }: { pathname: string; readOnly: boolean
 
           <div className="relative flex justify-center">
             {readOnly ? (
-              <span className="absolute -top-7 grid size-[52px] place-items-center rounded-full bg-slate-300 text-white" aria-label="Company diarsipkan">
+              <span className="absolute -top-7 grid size-[52px] place-items-center rounded-full bg-slate-300 text-white" aria-label={auditMode ? "Pencatatan tersedia di pembukuan aktual" : "Company diarsipkan"}>
                 <Plus className="size-6" aria-hidden="true" />
               </span>
             ) : (

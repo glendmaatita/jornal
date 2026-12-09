@@ -37,6 +37,7 @@ function validateFinancialRecord(entity, candidate) {
                 assertMoney(value[key], key, -Number.MAX_SAFE_INTEGER);
     }
     if (entity === "transactions") {
+        if (value.auditIncluded !== undefined && typeof value.auditIncluded !== "boolean") throw new Error("Penanda audit tidak valid");
         if (value.classificationConfidence != null && (typeof value.classificationConfidence !== "number" || !Number.isFinite(value.classificationConfidence) || value.classificationConfidence < 0 || value.classificationConfidence > 1))
             throw new Error("Keyakinan klasifikasi tidak valid");
         for (const key of ["invoiceRevenueAmount", "invoiceTaxAmount", "invoiceOverpaidAmount"]) {
@@ -56,6 +57,7 @@ function validateFinancialRecord(entity, candidate) {
             assertMoney(value.createdCount, "Jumlah transaksi");
     }
     if (entity === "settings") {
+        if (value.auditMode !== undefined && typeof value.auditMode !== "boolean") throw new Error("Mode audit tidak valid");
         for (const key of ["autoAccept", "needsReview"])
             if (typeof value[key] !== "number" || !Number.isFinite(value[key]) || value[key] < 0 || value[key] > 1)
                 throw new Error("Ambang klasifikasi tidak valid");

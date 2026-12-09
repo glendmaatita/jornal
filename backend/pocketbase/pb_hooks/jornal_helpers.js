@@ -14,7 +14,7 @@ function requireProtocolScope(event, companyId) {
   if (!requestedCompany || requestedCompany !== companyId) throw new ApiError(404, "Record not found")
 }
 
-function validatePayloadReferences(event, companyId) {
+function validatePayloadReferences(event, companyId, previous) {
   const scope = require(`${__hooks}/company_access.js`).eventScope(event, companyId, {})
   const entity = event.record.getString("entity")
   let payload = event.record.get("payload") || {}
@@ -28,6 +28,11 @@ function validatePayloadReferences(event, companyId) {
   }
   if (value(payload, "businessId") && String(value(payload, "businessId")) !== scope.ownerTenantId) {
     throw new ApiError(400, "Payload tenant is outside the record scope")
+  }
+  if (entity === "transactions" && previous && !previous.getString("deleted_at") && !event.record.getString("deleted_at") && event.record.getString("attachment") === previous.getString("attachment")) {
+    let before
+    try { before = JSON.parse(previous.getString("payload")) } catch { before = null }
+    if (require(`${__hooks}/audit_book_helpers.js`).isAuditMarkerOnlyUpdate(before, payload)) return
   }
   if (entity !== "transactions" && entity !== "recurringRules") return
   if (entity === "transactions") {

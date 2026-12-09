@@ -78,6 +78,7 @@ export function TransactionFormPage() {
   const [supplierCustomer, setSupplierCustomer] = useState("")
   const [tags, setTags] = useState("")
   const [notes, setNotes] = useState("")
+  const [auditIncluded, setAuditIncluded] = useState(false)
   const [attachmentName, setAttachmentName] = useState<string | null>(null)
   const [attachmentDataUrl, setAttachmentDataUrl] = useState<string | null>(null)
   const [attachmentRemoved, setAttachmentRemoved] = useState(false)
@@ -118,7 +119,7 @@ export function TransactionFormPage() {
           accountId: string | null; transferAccountId: string | null; paymentMethod: string; supplierCustomer: string
           tags: string; notes: string; attachmentName: string | null; attachmentDataUrl: string | null
           classificationOverride: TransactionClassification | null; receivableDueDate: string | null
-          relatedInvoiceId: string | null
+          relatedInvoiceId: string | null; auditIncluded: boolean
         }> | null) => {
       if (!draft || !active) return
       if (draft.mode && !supplierInvoiceIdFromUrl) setMode(draft.mode)
@@ -132,6 +133,7 @@ export function TransactionFormPage() {
       if (typeof draft.supplierCustomer === "string") setSupplierCustomer(draft.supplierCustomer)
       if (typeof draft.tags === "string") setTags(draft.tags)
       if (typeof draft.notes === "string") setNotes(draft.notes)
+      if (typeof draft.auditIncluded === "boolean") setAuditIncluded(draft.auditIncluded)
       if ("attachmentName" in draft) setAttachmentName(draft.attachmentName ?? null)
       if ("attachmentDataUrl" in draft) setAttachmentDataUrl(draft.attachmentDataUrl ?? null)
       if ("classificationOverride" in draft) setClassificationOverride(draft.classificationOverride ?? null)
@@ -191,7 +193,7 @@ export function TransactionFormPage() {
     const draft = {
         mode, amount, description, transactionDate, categoryId, accountId, transferAccountId,
         paymentMethod, supplierCustomer, tags, notes, attachmentName, attachmentDataUrl,
-        classificationOverride, receivableDueDate, relatedInvoiceId,
+        classificationOverride, receivableDueDate, relatedInvoiceId, auditIncluded,
       }
     try {
       window.localStorage.setItem(draftKey, JSON.stringify(draft))
@@ -199,7 +201,7 @@ export function TransactionFormPage() {
     } catch {
       // Save still reports its own durable result; draft persistence is best effort.
     }
-  }, [draftKey, editing, mode, amount, description, transactionDate, categoryId, accountId, transferAccountId, paymentMethod, supplierCustomer, tags, notes, attachmentName, attachmentDataUrl, classificationOverride, receivableDueDate, relatedInvoiceId])
+  }, [draftKey, editing, mode, amount, description, transactionDate, categoryId, accountId, transferAccountId, paymentMethod, supplierCustomer, tags, notes, attachmentName, attachmentDataUrl, classificationOverride, receivableDueDate, relatedInvoiceId, auditIncluded])
 
   // Load the transaction being edited — adapted during render (no effect needed)
   if (editing && editing.id !== loadedId) {
@@ -224,6 +226,7 @@ export function TransactionFormPage() {
     setSupplierCustomer(editing.supplierCustomer)
     setTags(editing.tags)
     setNotes(editing.notes)
+    setAuditIncluded(editing.auditIncluded === true)
     setAttachmentName(editing.attachmentName)
     setAttachmentDataUrl(editing.attachmentDataUrl)
     setAttachmentRemoved(false)
@@ -346,6 +349,7 @@ export function TransactionFormPage() {
   const save = useMutation({
     mutationFn: async () => {
       const payload = {
+        auditIncluded,
         direction,
         amount: amountValue,
         currency: "IDR",
@@ -824,6 +828,10 @@ export function TransactionFormPage() {
             </div>
           )}
 
+          <label className="my-4 flex items-start gap-3 rounded-xl border bg-secondary/40 p-3 text-sm">
+            <input type="checkbox" checked={auditIncluded} onChange={(event) => setAuditIncluded(event.target.checked)} className="mt-1 size-4" />
+            <span><strong className="block">Masukkan ke pembukuan audit</strong><span className="text-xs text-muted-foreground">Ikut dihitung saat pembukuan audit aktif.</span></span>
+          </label>
           <Button type="submit" size="lg" className="w-full" disabled={save.isPending}>
             <Save aria-hidden="true" />
             Simpan

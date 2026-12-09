@@ -17,7 +17,7 @@ import { categoriesForKind } from "@/lib/categories"
 import { formatGroupLabel, todayIsoDate } from "@/lib/format"
 import { queryKeys, useTransactions } from "@/lib/queries"
 import { refreshPocketBaseFromServer } from "@/lib/pocketbase-sync"
-import { resolveReview } from "@/lib/store"
+import { isCompanyWritable, resolveReview, setTransactionAuditIncluded } from "@/lib/store"
 import type { TransactionClassification, TransactionDirection } from "@/lib/types"
 import { CLASSIFICATION_LABELS } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -71,6 +71,11 @@ export function TransactionsPage() {
   const [reviewOnly, setReviewOnly] = useState(false)
   const [visibleCount, setVisibleCount] = useState(100)
   const [refreshing, setRefreshing] = useState(false)
+  const [manageAudit, setManageAudit] = useState(false)
+  const markAudit = useMutation({
+    mutationFn: async ({ id, included }: { id: string; included: boolean }) => setTransactionAuditIncluded(id, included),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.transactions }),
+  })
 
   const isReviewMode = search.filter === "review"
   const hasActiveFilters = Boolean(
@@ -278,6 +283,8 @@ export function TransactionsPage() {
         </p>
       )}
 
+      {!isReviewMode && isCompanyWritable() && <Button variant="outline" size="sm" aria-pressed={manageAudit} onClick={() => setManageAudit((value) => !value)}>{manageAudit ? "Selesai menandai audit" : "Kelola tanda audit"}</Button>}
+      {markAudit.isError && <p role="alert" className="text-sm text-destructive">{markAudit.error.message}</p>}
       {!isReviewMode &&
         grouped.map(([date, items]) => (
           <section key={date}>
@@ -287,7 +294,10 @@ export function TransactionsPage() {
             <Card>
               <CardContent className="divide-y divide-border/40 p-2">
                 {items.map((transaction) => (
-                  <TransactionItem key={transaction.id} transaction={transaction} />
+                  <div key={transaction.id} className="flex items-center gap-1">
+                    {manageAudit && <input type="checkbox" className="ml-2 size-4 shrink-0" aria-label={`Audit: ${transaction.description || transaction.id}`} checked={markAudit.isPending && markAudit.variables?.id === transaction.id ? markAudit.variables.included : transaction.auditIncluded === true} disabled={markAudit.isPending} onChange={(event) => markAudit.mutate({ id: transaction.id, included: event.target.checked })} />}
+                    <div className="min-w-0 flex-1"><TransactionItem transaction={transaction} /></div>
+                  </div>
                 ))}
               </CardContent>
             </Card>

@@ -45,9 +45,10 @@ export function useFinancialEvents() {
     const syncBadge = async () => {
       const badge = (navigator as Navigator & { setAppBadge?: (count?: number) => Promise<void> }).setAppBadge
       if (!badge) return
-      const pending = loadTransactions().filter((transaction) => transaction.reviewStatus === "NEEDS_REVIEW").length
+      const auditMode = loadSettings().auditMode === true
+      const pending = loadTransactions().filter((transaction) => (!auditMode || transaction.auditIncluded === true) && transaction.reviewStatus === "NEEDS_REVIEW").length
       let taxPending = 0
-      if (taxComplianceEnabled) {
+      if (taxComplianceEnabled && !auditMode) {
         taxPending = await loadCachedTaxInbox().then((result) => result?.items.length ?? 0).catch(() => 0)
       }
       void badge(pending + taxPending).catch(() => undefined)

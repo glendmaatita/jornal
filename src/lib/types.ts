@@ -98,6 +98,8 @@ export interface Category {
 }
 
 export interface Transaction {
+  /** Explicit membership in the audit book; legacy transactions are excluded. */
+  auditIncluded?: boolean
   id: string
   businessId: string
   companyId?: string
@@ -217,6 +219,8 @@ export interface RecurringRule {
 }
 
 export interface AppSettings {
+  /** Select the audit book for this company. Missing means actual book. */
+  auditMode?: boolean
   // prd.md §22 — thresholds must be configurable
   autoAccept: number // >= 0.90 auto accept
   needsReview: number // < 0.70 needs review
@@ -235,6 +239,7 @@ export interface CorrectionPattern {
 
 // prd.md §57 — financial events that must trigger recalculation
 export type FinancialEvent =
+  | "SETTINGS_UPDATED"
   | "TRANSACTION_CREATED"
   | "TRANSACTION_UPDATED"
   | "TRANSACTION_DELETED"
