@@ -23,6 +23,7 @@ export interface StsSnapshot {
 }
 
 export interface StsHistoryInput {
+  auditMode?: boolean
   transactions: Transaction[]
   accounts: Account[]
   profile: BusinessProfile
@@ -38,6 +39,7 @@ function activeReservesAsOf(reserves: Reserve[], date: string): Reserve[] {
 }
 
 export function computeSnapshotAsOf(input: StsHistoryInput, date: string, usePersistedHistory = false): StsSnapshot {
+  usePersistedHistory = usePersistedHistory && !input.auditMode
   const txnsUpTo = usePersistedHistory ? resolveTransactionsAsOf(date, input.transactions) : input.transactions.filter((transaction) => transaction.transactionDate <= date)
   const accountsAsOf = usePersistedHistory ? resolveAccountsAsOf(date, input.accounts) : input.accounts
   const profileAsOf = usePersistedHistory ? resolveProfileAsOf(date, input.profile) : input.profile
@@ -106,8 +108,8 @@ export function stsWeeklyChange(input: StsHistoryInput, now = new Date()): StsWe
     reasons.push({ label: "Dana pajak berubah", amount: taxDelta })
   }
 
-  const previousReserveIds = new Set(resolveReservesAsOf(previous.date, input.reserves).map((reserve) => reserve.id))
-  for (const reserve of resolveReservesAsOf(current.date, input.reserves)) {
+  const previousReserveIds = new Set((input.auditMode ? input.reserves : resolveReservesAsOf(previous.date, input.reserves)).map((reserve) => reserve.id))
+  for (const reserve of input.auditMode ? input.reserves : resolveReservesAsOf(current.date, input.reserves)) {
     if (!previousReserveIds.has(reserve.id)) {
       reasons.push({ label: `Reserve baru: ${reserve.name}`, amount: reserve.amount })
     }

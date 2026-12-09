@@ -23,6 +23,7 @@ test("pays an invoice and records multiple supplier payments", async ({ page, re
   await expect(page).toHaveURL(/\/search/)
   await expect(page.getByLabel("Cari minimal 2 karakter")).toBeFocused()
   await page.goto(`/settings?company=${company.id}`)
+  await page.getByRole("button", { name: "Data", exact: true }).click()
   await page.getByRole("button", { name: "Reset data company ini" }).click()
   const resetDialog = page.getByRole("dialog", { name: "Reset data Toko Invoice Browser?" })
   await expect(resetDialog).toBeVisible()

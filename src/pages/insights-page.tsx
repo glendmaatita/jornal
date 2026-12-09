@@ -1,12 +1,10 @@
-import { useMemo, useState } from "react"
+import { usePageState } from "@/lib/use-page-state"
+import { useAuditBookView } from "@/lib/audit-book-view"
+import { ReportsNav } from "@/components/reports-nav"
+import { useMemo } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faChartLine } from "@fortawesome/free-solid-svg-icons/faChartLine"
-import { faLightbulb } from "@fortawesome/free-solid-svg-icons/faLightbulb"
-import { faArrowTrendDown } from "@fortawesome/free-solid-svg-icons/faArrowTrendDown"
-import { faArrowTrendUp } from "@fortawesome/free-solid-svg-icons/faArrowTrendUp"
-import { AlertTriangle, Info, Repeat, Trash2, TrendingDown, TrendingUp } from "lucide-react"
+import { AlertTriangle, Info, Repeat, Trash2, TrendingDown, TrendingUp, ChartNoAxesCombined, Lightbulb } from "lucide-react"
 
 import { BarChart, DualBarChart, LineChart } from "@/components/charts"
 import { PeriodSelector } from "@/components/period-selector"
@@ -27,6 +25,7 @@ import { detectRecurring, generateInsights, isRecurringCandidateRecent, monthlyT
 import { transactionRevenueAmount } from "@/lib/transaction-revenue"
 
 export function InsightsPage() {
+  const { auditMode } = useAuditBookView()
   const transactionsQuery = useTransactions()
   const accountsQuery = useAccounts()
   const reservesQuery = useReserves()
@@ -35,8 +34,8 @@ export function InsightsPage() {
   const accounts = useMemo(() => accountsQuery.data ?? [], [accountsQuery.data])
   const reserves = useMemo(() => reservesQuery.data ?? [], [reservesQuery.data])
   const profile = profileQuery.data
-  const [preset, setPreset] = useState<PeriodPreset>("month")
-  const [custom, setCustom] = useState(() => ({ start: todayIsoDate(), end: todayIsoDate() }))
+  const [preset, setPreset] = usePageState<PeriodPreset>("insights", "period", "month", (v): v is PeriodPreset => ["today", "week", "month", "last_month", "year", "custom"].includes(String(v)))
+  const [custom, setCustom] = usePageState("insights", "range", { start: todayIsoDate(), end: todayIsoDate() }, (v): v is {start: string; end: string} => !!v && typeof v === "object" && typeof (v as {start?: unknown}).start === "string" && typeof (v as {end?: unknown}).end === "string")
 
   const period = useMemo(() => resolvePeriod(preset, custom), [preset, custom])
   const validPeriod = period.start <= period.end
@@ -58,8 +57,8 @@ export function InsightsPage() {
 
   const stsHistoryData = useMemo(() => {
     if (!profile) return []
-    return stsHistory({ transactions, accounts, profile, reserves }, 30)
-  }, [transactions, accounts, profile, reserves])
+    return stsHistory({ transactions, accounts, profile, reserves, auditMode }, 30)
+  }, [transactions, accounts, profile, reserves, auditMode])
 
   const stsSeries = useMemo(
     () => stsHistoryData.map((snapshot) => ({ label: formatShortDateLabel(snapshot.date), value: snapshot.safeToSpend })),
@@ -99,54 +98,14 @@ export function InsightsPage() {
   return (
     <div className="space-y-4 pb-8">
       <div>
-        <h1 className="flex items-center gap-2 text-xl tracking-tight"><FontAwesomeIcon icon={faChartLine} className="size-5 text-primary" aria-hidden="true" />Insights</h1>
+        <h1 className="flex items-center gap-2 text-xl tracking-tight"><ChartNoAxesCombined className="size-5 text-primary" aria-hidden="true" />Insights</h1>
         <p className="text-sm text-muted-foreground">Apa yang sedang terjadi dengan bisnis Anda?</p>
       </div>
 
-      {/* Automated financial insights (§39) */}
-      <Card>
-        <CardContent className="p-5">
-          <h2 className="flex items-center gap-2 text-lg tracking-tight">
-            <FontAwesomeIcon icon={faLightbulb} className="size-4 text-primary" aria-hidden="true" />
-            Insight Otomatis
-          </h2>
-          {!insights.sufficientData ? (
-            <p className="mt-3 rounded-xl bg-secondary/60 p-3 text-sm leading-relaxed text-muted-foreground">
-              Butuh transaksi pada 3 bulan yang sudah selesai, termasuk 2 bulan terakhir, sebelum insight otomatis ditampilkan.
-            </p>
-          ) : insights.insights.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">Tidak ada perubahan yang melewati ambang insight pada dua bulan selesai terakhir.</p>
-          ) : (
-            <ul className="mt-3 space-y-2">
-              {insights.insights.map((insight) => (
-                <li
-                  key={insight.id}
-                  className={`flex items-start gap-2 rounded-xl p-3 text-sm leading-relaxed ${
-                    insight.severity === "warning"
-                      ? "bg-amber-50 text-amber-900"
-                      : insight.severity === "positive"
-                        ? "bg-[color-mix(in_oklab,var(--mint)_10%,white)] text-[var(--main-dark)]"
-                        : "bg-secondary/60"
-                  }`}
-                >
-                  {insight.severity === "warning" ? (
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  ) : insight.severity === "positive" ? (
-                    <TrendingUp className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  )}
-                  {insight.text}
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-
+      <ReportsNav active="insights" />
       <section aria-label="Ringkasan periode">
         <h2 className="mb-2 text-sm font-semibold">Ringkasan & kategori pengeluaran</h2>
-        <p className="mb-2 text-xs text-muted-foreground">Pilihan periode berlaku untuk ringkasan dan kategori pengeluaran. Grafik tetap menampilkan rentangnya masing-masing.</p>
+        <p className="mb-2 text-xs text-muted-foreground">Filter ini mengubah ringkasan dan kategori. Grafik tren memakai enam bulan terakhir.</p>
         <PeriodSelector preset={preset} custom={custom} onChange={setPreset} onCustomChange={setCustom} />
       </section>
       {!validPeriod && (
@@ -191,14 +150,54 @@ export function InsightsPage() {
         </CardContent>
       </Card>}
 
+{insights.sufficientData ? (      <Card>
+        <CardContent className="p-5">
+          <h2 className="flex items-center gap-2 text-lg tracking-tight">
+            <Lightbulb className="size-4 text-primary" aria-hidden="true" />
+            Insight Otomatis
+          </h2>
+          {!insights.sufficientData ? (
+            <p className="mt-3 rounded-xl bg-secondary/60 p-3 text-sm leading-relaxed text-muted-foreground">
+              Butuh transaksi pada 3 bulan yang sudah selesai, termasuk 2 bulan terakhir, sebelum insight otomatis ditampilkan.
+            </p>
+          ) : insights.insights.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Tidak ada perubahan yang melewati ambang insight pada dua bulan selesai terakhir.</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {insights.insights.map((insight) => (
+                <li
+                  key={insight.id}
+                  className={`flex items-start gap-2 rounded-xl p-3 text-sm leading-relaxed ${
+                    insight.severity === "warning"
+                      ? "bg-amber-50 text-amber-900"
+                      : insight.severity === "positive"
+                        ? "bg-[color-mix(in_oklab,var(--mint)_10%,white)] text-[var(--main-dark)]"
+                        : "bg-secondary/60"
+                  }`}
+                >
+                  {insight.severity === "warning" ? (
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  ) : insight.severity === "positive" ? (
+                    <TrendingUp className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  )}
+                  {insight.text}
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>) : <p className="rounded-xl bg-secondary/60 p-3 text-sm text-muted-foreground">Insight otomatis tersedia setelah ada transaksi pada tiga bulan selesai, termasuk dua bulan terakhir.</p>}
       <div>
         <h2 className="text-sm font-semibold">Tren 6 bulan terakhir</h2>
         <p className="text-xs text-muted-foreground">Grafik selalu menampilkan 6 bulan terakhir. Bulan berjalan berisi data sementara.</p>
       </div>
       {/* Trends (§36–38) */}
+      <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardContent className="p-5">
-          <h2 className="flex items-center gap-2 text-lg tracking-tight"><FontAwesomeIcon icon={faArrowTrendUp} className="size-4 text-emerald-500" aria-hidden="true" />Tren Omzet — 6 bulan</h2>
+          <h2 className="flex items-center gap-2 text-lg tracking-tight"><TrendingUp className="size-4 text-emerald-500" aria-hidden="true" />Tren Omzet — 6 bulan</h2>
           <div className="mt-3">
             <BarChart data={chartMonths.map((point) => ({ label: point.label, value: point.revenue, partial: point.partial }))} ariaLabel="Tren omzet per bulan" valueLabel="Omzet" />
           </div>
@@ -207,22 +206,23 @@ export function InsightsPage() {
 
       <Card>
         <CardContent className="p-5">
-          <h2 className="flex items-center gap-2 text-lg tracking-tight"><FontAwesomeIcon icon={faArrowTrendDown} className="size-4 text-rose-500" aria-hidden="true" />Tren Pengeluaran Bisnis — 6 bulan</h2>
+          <h2 className="flex items-center gap-2 text-lg tracking-tight"><TrendingDown className="size-4 text-amber-700" aria-hidden="true" />Tren Pengeluaran Bisnis — 6 bulan</h2>
           <div className="mt-3">
             <BarChart data={chartMonths.map((point) => ({ label: point.label, value: point.businessExpense, partial: point.partial }))} color="#b45309" ariaLabel="Tren pengeluaran bisnis per bulan" valueLabel="Biaya usaha" />
           </div>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="lg:col-span-2">
         <CardContent className="p-5">
-          <h2 className="flex items-center gap-2 text-lg tracking-tight"><FontAwesomeIcon icon={faChartLine} className="size-4 text-primary" aria-hidden="true" />Tren Cashflow — 6 bulan</h2>
+          <h2 className="flex items-center gap-2 text-lg tracking-tight"><ChartNoAxesCombined className="size-4 text-primary" aria-hidden="true" />Tren Cashflow — 6 bulan</h2>
           <div className="mt-3">
             <DualBarChart data={chartMonths.map((point) => ({ label: point.label, in: point.moneyIn, out: point.moneyOut, partial: point.partial }))} />
           </div>
         </CardContent>
       </Card>
 
+      </div>
       {/* Safe To Spend trend (§60) */}
       {stsSeries.length >= 2 && (
         <Card>
@@ -250,7 +250,7 @@ export function InsightsPage() {
         </Card>
       )}
 
-      <RecurringAutomationCard />
+      {!auditMode && <RecurringAutomationCard />}
     </div>
   )
 }

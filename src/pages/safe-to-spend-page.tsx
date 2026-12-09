@@ -1,3 +1,4 @@
+import { useAuditBookView } from "@/lib/audit-book-view"
 import { useMemo, useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -25,6 +26,8 @@ function daysUntil(date: string, today = new Date()): number {
 }
 
 export function SafeToSpendPage() {
+  const { auditMode, archived } = useAuditBookView()
+  const readOnly = auditMode || archived
   const queryClient = useQueryClient()
   const { data: result } = useSafeToSpendResult()
   const { data: reserves = [] } = useReserves()
@@ -47,7 +50,7 @@ export function SafeToSpendPage() {
   // Phase 3 — read-only balance check-in (never reconciliation; ROADMAP §6)
   const checkInBalance = useMutation({
     mutationFn: async () => {
-      if (!profile || !result) return
+      if (readOnly || !profile || !result) return
       const actual = parseAmountInput(actualBalance ?? "")
       saveProfile({
         ...profile,
@@ -64,6 +67,7 @@ export function SafeToSpendPage() {
 
   const addReserve = useMutation({
     mutationFn: async (input?: { name: string; amount: number }) => {
+      if (readOnly) return
       const finalName = input?.name ?? (name.trim() || "Reserve")
       const finalAmount = input?.amount ?? parseAmountInput(amount)
       createReserve({ name: finalName, amount: finalAmount, dueDate: dueDate || null })
@@ -78,7 +82,7 @@ export function SafeToSpendPage() {
 
   const saveConfirmed = useMutation({
     mutationFn: async () => {
-      if (!profile) return
+      if (readOnly || !profile) return
       const amount = parseAmountInput(confirmedReserve ?? String(profile.taxReserveConfirmed))
       if (!Number.isSafeInteger(amount) || amount < 0) return
       saveProfile({ ...profile, taxReserveConfirmed: amount })
@@ -87,8 +91,8 @@ export function SafeToSpendPage() {
   })
 
   const weeklyChange = useMemo(
-    () => (profile ? stsWeeklyChange({ transactions, accounts, profile, reserves }) : null),
-    [transactions, accounts, profile, reserves],
+    () => (profile ? stsWeeklyChange({ transactions, accounts, profile, reserves, auditMode }) : null),
+    [transactions, accounts, profile, reserves, auditMode],
   )
 
   // §64 P1 — recurring reserve suggestions from detected monthly obligations
@@ -108,6 +112,7 @@ export function SafeToSpendPage() {
     [transactions, accounts, profile, reserves],
   )
 
+  const taxPending = result?.taxReserveSource === "PROJECTED" && profile?.taxScheme === "NOT_CALCULATED"
   const isLow = result?.confidence === "LOW_CONFIDENCE"
   const isMedium = result?.confidence === "MEDIUM_CONFIDENCE"
 
@@ -231,7 +236,7 @@ export function SafeToSpendPage() {
       </Card>
 
       {/* Phase 3 — balance check-in (read-only, ROADMAP §6: not a reconciliation engine) */}
-      <Card>
+      {!readOnly && <Card>
         <CardContent className="p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight">
             <ClipboardCheck className="size-4 text-primary" aria-hidden="true" />
@@ -273,7 +278,7 @@ export function SafeToSpendPage() {
             </Button>
           </div>
         </CardContent>
-      </Card>
+      </Card>}
 
       {/* Tax reserve: recommended vs confirmed (§44, §46.6) */}
       <Card>
@@ -285,11 +290,11 @@ export function SafeToSpendPage() {
           <div className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">{result.taxReserveSource === "ACTUAL_OBLIGATIONS" ? "Kewajiban aktual di agenda" : result.taxReserveSource === "SHARED_SUBJECT_UNATTRIBUTED" ? "Subject bersama—belum dialokasikan" : "Disarankan (proyeksi)"}</span>
-              <span className="font-medium tabular-nums">{formatRupiah(result.recommendedTaxReserve)}</span>
+              <span className="font-medium tabular-nums">{taxPending ? "Belum tersedia" : formatRupiah(result.recommendedTaxReserve)}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0 text-muted-foreground">Sudah Anda sisihkan</span>
-              <TextField
+              {readOnly ? <span className="font-medium tabular-nums">{formatRupiah(profile.taxReserveConfirmed)}</span> : <TextField
                 type="amount"
                 prefix="Rp"
                 className="w-40"
@@ -299,12 +304,12 @@ export function SafeToSpendPage() {
                   setConfirmedReserve(value)
                 }}
                 onBlur={() => saveConfirmed.mutate()}
-              />
+              />}
             </div>
             <div className="flex justify-between border-t border-border/60 pt-2">
               <span className="font-medium">Masih perlu disisihkan</span>
               <span className="font-semibold tabular-nums">
-                {formatRupiah(Math.max(0, result.recommendedTaxReserve - profile.taxReserveConfirmed))}
+                {taxPending ? "Belum tersedia" : formatRupiah(Math.max(0, result.recommendedTaxReserve - profile.taxReserveConfirmed))}
               </span>
             </div>
           </div>
@@ -344,7 +349,7 @@ export function SafeToSpendPage() {
             </div>
           )}
 
-          {recurringSuggestions.length > 0 && (
+          {!readOnly && recurringSuggestions.length > 0 && (
             <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <Repeat className="size-3.5" aria-hidden="true" />
@@ -370,7 +375,7 @@ export function SafeToSpendPage() {
           )}
 
           {/* Phase 3 — AI reserve recommendations (§64 P2, on-device heuristics) */}
-          {reserveRecommendations.length > 0 && (
+          {!readOnly && reserveRecommendations.length > 0 && (
             <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <Sparkles className="size-3.5" aria-hidden="true" />
@@ -409,7 +414,7 @@ export function SafeToSpendPage() {
                     </p>
                   </div>
                   <span className="text-sm font-semibold tabular-nums">{formatRupiah(reserve.amount)}</span>
-                  <button
+                  <button disabled={readOnly}
                     type="button"
                     onClick={() => {
                       updateReserve(reserve.id, { status: "USED" })
@@ -419,7 +424,7 @@ export function SafeToSpendPage() {
                   >
                     Terpakai
                   </button>
-                  <button
+                  <button disabled={readOnly}
                     type="button"
                     onClick={() => {
                       removeReserve(reserve.id)
@@ -435,7 +440,7 @@ export function SafeToSpendPage() {
             </div>
           )}
 
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {!readOnly && <><div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <TextField label="Nama" icon={Tag} value={name} onChange={setName} placeholder="Mis. Payroll" />
             <TextField label="Nominal" type="amount" prefix="Rp" value={amount} onChange={setAmount} placeholder="Rp0" />
           </div>
@@ -447,6 +452,8 @@ export function SafeToSpendPage() {
             </Button>
           </div>
 
+          </>}
+          {auditMode && <p className="mt-3 text-sm text-muted-foreground">Cadangan lain tidak dihitung dalam buku audit.</p>}
           {reserves.some((reserve) => reserve.status === "USED") && (
             <div className="mt-4 border-t border-border/60 pt-3">
               <p className="text-xs font-medium text-muted-foreground">Riwayat terpakai</p>

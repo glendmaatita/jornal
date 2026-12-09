@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { ArrowLeftRight, BarChart3, Download, FilePlus2, FileText, Home as HomeIcon, Plus, ReceiptText, RefreshCw, Search, UserPlus, X } from "lucide-react"
+import { ArrowLeftRight, BarChart3, BookOpen, Menu as MenuIcon, Download, FilePlus2, FileText, Home as HomeIcon, Plus, ReceiptText, RefreshCw, Search, UserPlus, X } from "lucide-react"
 
 import { BrandMark } from "@/components/brand-mark"
 import { Button } from "@/components/ui/button"
@@ -19,7 +19,7 @@ import { disablePushNotifications } from "@/lib/push-client"
 import { setDataScope, setTenantScope } from "@/lib/store"
 import { cn } from "@/lib/utils"
 import { useAuditBookView } from "@/lib/audit-book-view"
-import { AuditModeSetting } from "@/components/audit-mode-setting"
+import { BookSwitcher } from "@/components/book-switcher"
 
 // Deferred below the first paint: PocketBase sync + recurring rules pull in
 // the store/query/tax graph, which is not needed to render the shell.
@@ -29,10 +29,10 @@ const DeferredEffects = lazy(() =>
 const AuditBookWorkspace = lazy(() => import("@/components/audit-book-workspace").then((module) => ({ default: module.AuditBookWorkspace })))
 
 const tabs = [
-  { to: "/", label: "Home", icon: HomeIcon, exact: true },
+  { to: "/", label: "Beranda", icon: HomeIcon, exact: true },
   { to: "/transactions", label: "Transaksi", icon: ReceiptText, exact: false },
   { to: "/invoices", label: "Invoice", icon: FileText, exact: false },
-  { to: "/insights", label: "Insights", icon: BarChart3, exact: false },
+  { to: "/reports", label: "Laporan", icon: BarChart3, exact: false },
 ] as const
 
 export function AppShell() {
@@ -43,6 +43,8 @@ export function AppShell() {
   const { canInstall, install, isIos, isInstalled } = useInstallPrompt()
   const user = currentUser()
   const company = activeCompany()
+  const entryRoute = pathname === "/add" || /\/transactions\/[^/]+\/edit$/.test(pathname) || /\/(invoices|customers)\/(new|[^/]+\/edit)$/.test(pathname)
+  const sharedAuditRoute = ["/", "/transactions", "/insights", "/journal", "/reports", "/settings", "/accounts", "/tax", "/safe-to-spend", "/forecast", "/receivables", "/search"].includes(pathname) || /^\/transactions\/[^/]+$/.test(pathname)
   const authUserIdRef = useRef(pb.authStore.record?.id ?? null)
   const [privacy, setPrivacy] = useState(() => window.localStorage.getItem("jornal.privacy-mode") === "1")
   const [showIosInstall, setShowIosInstall] = useState(false)
@@ -112,7 +114,7 @@ export function AppShell() {
   return (
     <div className="min-h-dvh pb-[calc(76px+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-40 border-b border-[#e4e8ed] bg-[var(--background)]">
-        <div className="mx-auto flex h-[50px] max-w-[600px] items-center justify-between px-5">
+        <div className="mx-auto flex h-[50px] max-w-[1200px] items-center justify-between px-5">
           <div className="flex min-w-0 items-center gap-2">
           <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Jornal">
             <BrandMark className="size-8" />
@@ -166,20 +168,16 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[600px] px-5 pt-5">
-        {auditMode && <div className="mb-4 rounded-xl border border-primary/30 bg-secondary p-3 text-sm" role="status"><strong>Pembukuan audit aktif</strong><p className="text-xs">Hanya transaksi bertanda · saldo awal Rp0</p><Link to="/settings" className="text-xs text-primary underline">Ubah pembukuan</Link></div>}
-        {company?.status === "ARCHIVED" && (
-          <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
-            <strong>{company.name}</strong> diarsipkan. Data hanya dapat dilihat atau diekspor sampai company dipulihkan.
-            {!(auditMode && pathname === "/settings") && <div className="mt-3"><AuditModeSetting /></div>}
-          </div>
-        )}
+      <div className="sticky top-[50px] z-30 border-b border-border/70 bg-[var(--background)]"><div className="mx-auto max-w-[1200px] px-5 py-2 lg:pl-[252px]"><BookSwitcher /></div></div>
+      <DesktopNav pathname={pathname} />
+      <main className="app-main mx-auto max-w-[1200px] px-5 pt-5 lg:pl-[252px]">
+        {company?.status === "ARCHIVED" && <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">{company.name} diarsipkan. Data hanya dapat dilihat dan diekspor.</p>}
         <Suspense fallback={<PageLoading />}>
-          {settingsQuery.isPending ? <PageLoading /> : settingsQuery.isError ? <p role="alert">Pengaturan pembukuan gagal dimuat. Muat ulang aplikasi.</p> : auditMode && pathname !== "/journal" && !pathname.startsWith("/companies") ? <AuditBookWorkspace key={`${company?.id}:${pathname}`} pathname={pathname} /> : <Outlet />}
+          {settingsQuery.isPending ? <PageLoading /> : settingsQuery.isError ? <p role="alert">Pengaturan pembukuan gagal dimuat. Muat ulang aplikasi.</p> : auditMode && !sharedAuditRoute && !pathname.startsWith("/companies") ? <AuditBookWorkspace key={`${company?.id}:${pathname}`} pathname={pathname} /> : entryRoute && company?.status === "ARCHIVED" ? <p role="status">Company arsip hanya dapat dilihat dan diekspor.</p> : <div key={`${company?.id}:${auditMode ? "audit" : "actual"}`}><Outlet /></div>}
         </Suspense>
       </main>
 
-      <BottomNav pathname={pathname} readOnly={company?.status === "ARCHIVED" || auditMode} auditMode={auditMode} />
+      {!entryRoute && <BottomNav pathname={pathname} readOnly={company?.status === "ARCHIVED" || auditMode} auditMode={auditMode} />}
       <PwaStatus />
       {showIosInstall && <div className="fixed inset-0 z-50 grid place-items-end bg-black/40 p-4 sm:place-items-center" role="dialog" aria-modal="true" aria-label="Panduan memasang aplikasi"><div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"><h2 className="text-lg font-bold">Pasang Jornal di iPhone/iPad</h2><ol className="mt-3 list-decimal space-y-2 pl-5 text-sm"><li>Ketuk tombol <strong>Bagikan</strong> di Safari.</li><li>Pilih <strong>Tambahkan ke Layar Utama</strong>.</li><li>Buka Jornal dari ikon baru sebelum mengaktifkan notifikasi.</li></ol><Button className="mt-4 w-full" onClick={() => setShowIosInstall(false)}>Mengerti</Button></div></div>}
       <Suspense fallback={null}>
@@ -192,7 +190,7 @@ export function AppShell() {
 function BottomNav({ pathname, readOnly, auditMode }: { pathname: string; readOnly: boolean; auditMode: boolean }) {
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const firstActionRef = useRef<HTMLAnchorElement>(null)
-  const isActive = (to: string, exact: boolean) => (exact ? pathname === to : pathname.startsWith(to))
+  const isActive = (to: string, exact: boolean) => to === "/reports" ? ["/reports", "/insights", "/journal", "/forecast", "/safe-to-spend"].includes(pathname) : (exact ? pathname === to : pathname.startsWith(to))
 
   useEffect(() => {
     if (!quickAddOpen) return
@@ -209,17 +207,15 @@ function BottomNav({ pathname, readOnly, auditMode }: { pathname: string; readOn
 
   return (
     <>
-      <footer className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[600px] rounded-t-[10px] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_24px_rgb(27_29_77/0.08)]">
+      <footer className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[600px] lg:hidden rounded-t-[10px] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_24px_rgb(27_29_77/0.08)]">
         <nav className="grid h-[68px] grid-cols-5 items-start pt-[10px] px-1">
           {tabs.slice(0, 2).map((tab) => (
             <TabLink key={tab.to} tab={tab} active={isActive(tab.to, tab.exact)} />
           ))}
 
           <div className="relative flex justify-center">
-            {readOnly ? (
-              <span className="absolute -top-7 grid size-[52px] place-items-center rounded-full bg-slate-300 text-white" aria-label={auditMode ? "Pencatatan tersedia di pembukuan aktual" : "Company diarsipkan"}>
-                <Plus className="size-6" aria-hidden="true" />
-              </span>
+            {auditMode ? (<BookSwitcher action compact />) : readOnly ? (
+              <Link to="/settings" className="absolute -top-7 grid size-[52px] place-items-center rounded-full bg-secondary text-primary shadow-sm" aria-label={auditMode ? "Beralih ke aktual untuk mencatat" : "Company diarsipkan"}><BookOpen className="size-5" aria-hidden="true" /></Link>
             ) : (
               <button
                 type="button"
@@ -292,4 +288,8 @@ function TabLink({
       </span>
     </Link>
   )
+}
+
+function DesktopNav({ pathname }: { pathname: string }) {
+  return <aside className="fixed bottom-5 top-[132px] z-20 hidden w-[212px] rounded-2xl border bg-white p-3 lg:block" style={{ left: "max(20px, calc((100vw - 1200px) / 2 + 20px))" }}><p className="px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ruang kerja</p><nav className="space-y-1" aria-label="Navigasi utama desktop">{([...tabs, { to: "/journal", label: "Jurnal Umum", icon: BookOpen, exact: false }, { to: "/accounts", label: "Rekening", icon: ArrowLeftRight, exact: false }, { to: "/settings", label: "Pengaturan", icon: MenuIcon, exact: false }] as const).map((tab) => <Link key={tab.to} to={tab.to} aria-current={(pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "page" : undefined} className={cn("flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium", (pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "bg-primary text-white" : "hover:bg-secondary")}><tab.icon className="size-4" aria-hidden="true" />{tab.label}</Link>)}</nav></aside>
 }

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { activeCompany, subscribeCompanies } from "./companies"
-import { useSettings } from "./queries"
-import { scopedStorageKey } from "./store"
+import { getDataScope, loadSettings, scopedStorageKey } from "./store"
 
 type BookView = "audit" | "actual"
 const eventName = "jornal:archived-book-view"
@@ -38,8 +38,13 @@ function subscribe(listener: () => void) {
 
 const snapshot = () => `${activeCompany()?.status ?? "ACTIVE"}:${archivedBookView() ?? "default"}`
 
+export function currentAuditBookMode() {
+  const view = archivedBookView()
+  return activeCompany()?.status === "ARCHIVED" && view !== null ? view === "audit" : loadSettings().auditMode === true
+}
+
 export function useAuditBookView() {
-  const settingsQuery = useSettings()
+  const settingsQuery = useQuery({ queryKey: ["jornal", getDataScope(), "settings"], queryFn: loadSettings, staleTime: Number.POSITIVE_INFINITY })
   const [status, view] = useSyncExternalStore(subscribe, snapshot, () => "ACTIVE:default").split(":")
   const archived = status === "ARCHIVED"
   const auditMode = archived && view !== "default" ? view === "audit" : settingsQuery.data?.auditMode === true

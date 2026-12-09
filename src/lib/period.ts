@@ -20,7 +20,7 @@ export function resolvePeriod(preset: PeriodPreset, custom: { start: string; end
       const weekday = (now.getDay() + 6) % 7 // Monday-start week
       const start = new Date(now)
       start.setDate(now.getDate() - weekday)
-      return { label: "Pekan ini", start: toIsoDate(start), end: today }
+      return { label: "Minggu ini", start: toIsoDate(start), end: today }
     }
     case "month": {
       const start = toIsoDate(new Date(now.getFullYear(), now.getMonth(), 1))
@@ -34,7 +34,7 @@ export function resolvePeriod(preset: PeriodPreset, custom: { start: string; end
     case "year":
       return { label: String(now.getFullYear()), start: `${now.getFullYear()}-01-01`, end: today }
     case "custom":
-      return { label: "Kustom", start: custom.start || today, end: custom.end || today }
+      return { label: "Rentang khusus", start: custom.start || today, end: custom.end || today }
   }
 }
 

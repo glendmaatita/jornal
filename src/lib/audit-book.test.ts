@@ -33,6 +33,7 @@ test("audit projections start at zero and never mutate the actual balances or hi
   expect(computeSafeToSpend({ ...book, now }).cashPosition).toBe(1_000_000)
   expect(currentAccountBalance(book.accounts[0], book.transactions, "2026-12-09")).toBe(1_000_000)
   expect(computeSnapshotAsOf(book, "2026-12-09", false).cashPosition).toBe(1_000_000)
+  expect(computeSnapshotAsOf({ ...book, auditMode: true }, "2026-12-09", true).cashPosition).toBe(1_000_000)
   expect(auditBook([], [account], profile).accounts[0].openingBalance).toBe(0)
   expect(profile.openingBalance).toBe(90_000_000)
   expect(account.openingBalance).toBe(90_000_000)

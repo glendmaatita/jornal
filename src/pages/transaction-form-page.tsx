@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate, useParams } from "@tanstack/react-router"
-import { ArrowDownLeft, ArrowLeft, ArrowLeftRight, ArrowUpRight, Camera, ChevronDown, CreditCard, FileText, HandCoins, Paperclip, PenLine, Save, Sparkles, Tag, User, UserMinus, Wand2 } from "lucide-react"
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Camera, ChevronDown, CreditCard, Paperclip, PenLine, Save, Sparkles, Tag, User, Wand2 } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { AttachmentPreview } from "@/components/attachment-preview"
 import { accountOptionLabel } from "@/lib/account-display"
@@ -14,7 +13,6 @@ import { TextField } from "@/components/ui/text-field"
 import { categoriesForKind, ALL_CATEGORIES } from "@/lib/categories"
 import {
   classifyTransaction,
-  confidenceLevel,
   detectDirection,
   reviewStatusFor,
   suggestFromPatterns,
@@ -38,12 +36,6 @@ import { useAttachmentUrl } from "@/lib/use-attachment-url"
 type Mode = "money_in" | "money_out" | "receivable" | "owner_withdrawal" | "transfer"
 
 const RichTextField = lazy(() => import("@/components/ui/rich-text-field").then((module) => ({ default: module.RichTextField })))
-
-const reviewStatusMeta: Record<string, { label: string; className: string }> = {
-  AUTO_ACCEPTED: { label: "Otomatis dikonfirmasi", className: "bg-[color-mix(in_oklab,var(--mint)_12%,white)] text-[var(--mint)]" },
-  ACCEPTED: { label: "Diterima — mohon periksa", className: "bg-amber-50 text-amber-800 border-amber-200" },
-  NEEDS_REVIEW: { label: "Butuh konfirmasi", className: "bg-red-50 text-red-800 border-red-200" },
-}
 
 export function TransactionFormPage() {
   const { transactionId } = useParams({ strict: false }) as { transactionId?: string }
@@ -83,6 +75,16 @@ export function TransactionFormPage() {
   const [attachmentDataUrl, setAttachmentDataUrl] = useState<string | null>(null)
   const [attachmentRemoved, setAttachmentRemoved] = useState(false)
   const [relatedInvoiceId, setRelatedInvoiceId] = useState<string | null>(supplierInvoiceIdFromUrl)
+  const [showInvoiceLink, setShowInvoiceLink] = useState(Boolean(supplierInvoiceIdFromUrl))
+  const [keyboardOffset, setKeyboardOffset] = useState(0)
+  useEffect(() => {
+    const viewport = window.visualViewport
+    const measure = () => setKeyboardOffset(viewport ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0)
+    const frame = requestAnimationFrame(measure)
+    viewport?.addEventListener("resize", measure)
+    viewport?.addEventListener("scroll", measure)
+    return () => { cancelAnimationFrame(frame); viewport?.removeEventListener("resize", measure); viewport?.removeEventListener("scroll", measure) }
+  }, [])
   const [invoiceSearch, setInvoiceSearch] = useState("")
   const attachmentPreviewUrl = useAttachmentUrl(attachmentDataUrl, attachmentName && !attachmentRemoved ? editing?.attachmentRemoteUrl : null)
   const [showMore, setShowMore] = useState(() => new URLSearchParams(window.location.search).get("receivable") === "new" || Boolean(new URLSearchParams(window.location.search).get("supplierInvoiceId")))
@@ -232,6 +234,7 @@ export function TransactionFormPage() {
     setAttachmentRemoved(false)
     setReceivableDueDate(editing.receivableDueDate ?? null)
     setRelatedInvoiceId(editing.relatedInvoiceId ?? null)
+    setShowInvoiceLink(Boolean(editing.relatedInvoiceId))
     if (editing.classificationSource === "USER") setClassificationOverride(editing.classification)
   }
 
@@ -251,7 +254,7 @@ export function TransactionFormPage() {
   const invoiceCandidates = useQuery({
     queryKey: ["invoice", "expense-linkable", invoiceSearch],
     queryFn: () => listInvoices({ search: invoiceSearch, expenseLinkable: true, perPage: 100 }),
-    enabled: direction === "MONEY_OUT" && mode !== "transfer" && !supplierInvoiceIdFromUrl,
+    enabled: (showInvoiceLink || Boolean(relatedInvoiceId)) && direction === "MONEY_OUT" && mode !== "transfer" && !supplierInvoiceIdFromUrl,
   })
   const selectedInvoice = useQuery({
     queryKey: ["invoice", "detail", supplierInvoiceIdFromUrl || relatedInvoiceId],
@@ -285,7 +288,6 @@ export function TransactionFormPage() {
   const effectiveSource: ClassificationSource =
     classificationOverride || categoryId ? "USER" : suggestion.source
   const reviewStatus = reviewStatusFor(effectiveConfidence, thresholds)
-  const suggestionLevel = confidenceLevel(effectiveConfidence, thresholds)
 
   // Validation (shown after first submit attempt)
   const amountValue = parseNumberValue(amount)
@@ -376,20 +378,17 @@ export function TransactionFormPage() {
         relatedInvoiceId: direction === "MONEY_OUT" && mode !== "transfer" ? supplierInvoiceIdFromUrl || relatedInvoiceId : null,
       } as const
 
-      if (editing) {
-        updateTransaction(editing.id, payload)
-      } else {
-        createTransaction(payload)
-      }
+      const saved = editing ? updateTransaction(editing.id, payload) : createTransaction(payload)
       writeEntryPreference("account", selectedAccountId)
       writeEntryPreference("payment", paymentMethod.trim())
+      return saved
     },
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       try { window.localStorage.removeItem(draftKey) } catch { /* ignore */ }
       await clearMirroredState(draftKey).catch(() => undefined)
       await queryClient.invalidateQueries({ queryKey: queryKeys.transactions })
       await queryClient.invalidateQueries({ queryKey: queryKeys.corrections })
-      void navigate({ to: "/transactions" })
+      void navigate({ to: "/transactions", search: { saved: saved?.id } })
     },
   })
 
@@ -414,7 +413,7 @@ export function TransactionFormPage() {
   }, [supplierCustomer, transactions])
 
   return (
-    <div className="pb-8">
+    <div className="entry-page pb-32 lg:pb-8">
       <div className="mb-4 flex items-center justify-between gap-3">
         <Button variant="ghost" size="sm" className="shrink-0" onClick={() => window.history.back()}>
           <ArrowLeft aria-hidden="true" />
@@ -451,94 +450,11 @@ export function TransactionFormPage() {
         </Card>
       )}
 
-      {/* Transaction type (§12) */}
-      {!supplierInvoiceIdFromUrl && <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <button
-          type="button"
-          onClick={() => {
-            setMode("money_in")
-            setClassificationOverride(null)
-            setCategoryId(null)
-          }}
-          className={cn(
-            "flex items-center justify-center gap-1.5 rounded-[10px] border py-3 text-sm font-semibold transition-colors",
-            mode === "money_in"
-              ? "border-[var(--mint)] bg-[var(--mint)] text-white shadow-sm"
-              : "border-border bg-white text-[var(--body-text)]",
-          )}
-        >
-          <ArrowDownLeft className="size-4" aria-hidden="true" />
-          Masuk
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode("money_out")
-            setClassificationOverride(null)
-            setCategoryId(null)
-          }}
-          className={cn(
-            "flex items-center justify-center gap-1.5 rounded-[10px] border py-3 text-sm font-semibold transition-colors",
-            mode === "money_out"
-              ? "border-[var(--main-dark)] bg-[var(--main-dark)] text-white shadow-sm"
-              : "border-border bg-white text-[var(--body-text)]",
-          )}
-        >
-          <ArrowUpRight className="size-4" aria-hidden="true" />
-          Keluar
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode("receivable")
-            setClassificationOverride("RECEIVABLE_CREATED")
-            setCategoryId(null)
-            setShowMore(true)
-          }}
-          className={cn(
-            "flex items-center justify-center gap-1.5 rounded-[10px] border py-3 text-sm font-semibold transition-colors",
-            mode === "receivable"
-              ? "border-[#df1769] bg-[#df1769] text-white shadow-sm"
-              : "border-border bg-white text-[var(--body-text)]",
-          )}
-        >
-          <HandCoins className="size-4" aria-hidden="true" />
-          Piutang
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode("owner_withdrawal")
-            setClassificationOverride(null)
-            setCategoryId(null)
-          }}
-          className={cn(
-            "flex items-center justify-center gap-1.5 rounded-[10px] border py-3 text-sm font-semibold transition-colors",
-            mode === "owner_withdrawal"
-              ? "border-[#df1769] bg-[#df1769] text-white shadow-sm"
-              : "border-border bg-white text-[var(--body-text)]",
-          )}
-        >
-          <UserMinus className="size-4" aria-hidden="true" />
-          Prive
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode("transfer")
-            setClassificationOverride(null)
-            setCategoryId(null)
-          }}
-          className={cn(
-            "flex items-center justify-center gap-1.5 rounded-[10px] border py-3 text-sm font-semibold transition-colors",
-            mode === "transfer"
-              ? "border-[var(--main-dark)] bg-[var(--main-dark)] text-white shadow-sm"
-              : "border-border bg-white text-[var(--body-text)]",
-          )}
-        >
-          <ArrowLeftRight className="size-4" aria-hidden="true" />
-          Transfer
-        </button>
+      {/* Primary entry types stay visible; less frequent types use one compact menu. */}
+      {!supplierInvoiceIdFromUrl && <div className="mb-4 grid grid-cols-3 gap-2">
+        <button type="button" aria-pressed={mode === "money_in"} onClick={() => { setMode("money_in"); setClassificationOverride(null); setCategoryId(null) }} className={cn("flex min-h-11 items-center justify-center gap-1 rounded-xl border text-sm font-semibold", mode === "money_in" ? "border-primary bg-primary text-white" : "bg-white")}><ArrowDownLeft className="size-4" />Masuk</button>
+        <button type="button" aria-pressed={mode === "money_out"} onClick={() => { setMode("money_out"); setClassificationOverride(null); setCategoryId(null) }} className={cn("flex min-h-11 items-center justify-center gap-1 rounded-xl border text-sm font-semibold", mode === "money_out" ? "border-primary bg-primary text-white" : "bg-white")}><ArrowUpRight className="size-4" />Keluar</button>
+        <SelectField aria-label="Jenis transaksi lain" size="compact" placeholder="Lainnya" value={mode === "money_in" || mode === "money_out" ? "" : mode} onChange={(value) => { setMode(value as Mode); setClassificationOverride(value === "receivable" ? "RECEIVABLE_CREATED" : null); setCategoryId(null); if (value === "receivable" || value === "transfer") setShowMore(true) }} options={[{ value: "receivable", label: "Piutang" }, { value: "owner_withdrawal", label: "Prive" }, { value: "transfer", label: "Transfer" }]} className="min-w-0" shellClassName="!px-2 !rounded-xl" />
       </div>}
 
       {isReceivablePayment && repaymentSource && (
@@ -561,7 +477,7 @@ export function TransactionFormPage() {
       )}
 
       <Card>
-        <form onSubmit={(event) => { event.preventDefault(); submit() }}>
+        <form id="transaction-entry" onSubmit={(event) => { event.preventDefault(); submit() }}>
         <CardContent className="space-y-4 p-4">
           <TextField
             label="Jumlah"
@@ -581,7 +497,7 @@ export function TransactionFormPage() {
 
           {mode === "transfer" ? (
             <div className="space-y-3 rounded-[10px] bg-[#f1f5fd] p-3">
-              <p className="text-sm font-medium">Transfer antar rekening — tidak dihitung sebagai omzet atau biaya (§32)</p>
+              <p className="text-sm font-medium">Transfer antar rekening — tidak dihitung sebagai omzet atau biaya</p>
               <SelectField
                 label="Dari akun"
                 value={accountId ?? ""}
@@ -629,8 +545,7 @@ export function TransactionFormPage() {
           />
 
           {direction === "MONEY_OUT" && mode !== "transfer" && !supplierInvoiceIdFromUrl && (
-            <div className="space-y-3 rounded-[10px] border border-border bg-[#f1f5fd] p-3">
-              <p className="flex items-center gap-2 text-sm font-semibold"><FileText className="size-4 text-primary" aria-hidden="true" />Invoice terkait (opsional)</p>
+            <details open={showInvoiceLink || Boolean(relatedInvoiceId)} onToggle={(event) => setShowInvoiceLink(event.currentTarget.open)} className="rounded-xl border bg-secondary/40 p-3"><summary className="cursor-pointer text-sm font-semibold">Kaitkan invoice (opsional)</summary><div className="mt-3 space-y-3">
               <TextField label="Cari invoice terkait" value={invoiceSearch} onChange={setInvoiceSearch} placeholder="Nomor invoice atau pelanggan" />
               <SelectField
                 label="Kaitkan ke invoice"
@@ -642,7 +557,7 @@ export function TransactionFormPage() {
               />
               {invoiceCandidates.isError && <p className="field-error" role="alert">Daftar invoice gagal dimuat.</p>}
               {relatedInvoiceId && <Link to="/invoices/$invoiceId" params={{ invoiceId: relatedInvoiceId }} className="inline-block text-xs font-semibold text-[var(--link)] underline">Lihat invoice terkait</Link>}
-            </div>
+            </div></details>
           )}
 
           {isReceivableCreation && (
@@ -654,20 +569,7 @@ export function TransactionFormPage() {
             />
           )}
 
-          {/* Classification preview (§22–23) */}
-          {mode !== "transfer" && !isReceivableCreation && !isReceivablePayment && (
-            <div className="rounded-[10px] bg-[#f1f5fd] p-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className={reviewStatusMeta[reviewStatus].className}>{reviewStatusMeta[reviewStatus].label}</Badge>
-                <Badge>{CLASSIFICATION_LABELS[effectiveClassification]}</Badge>
-                <Badge>{suggestion.source === "HISTORICAL_PATTERN" ? "Pola Anda" : suggestion.source === "RULE" ? "Aturan" : "Anda"}</Badge>
-              </div>
-              <p className="mt-2 text-xs text-[var(--body-text)]">
-                Kategori: <strong>{ALL_CATEGORIES.find((category) => category.id === effectiveCategoryId)?.name ?? "belum ada"}</strong>
-                {suggestionLevel === "accept_with_suggestion" && " — saran sistem, silakan periksa"}
-              </p>
-            </div>
-          )}
+          {mode !== "transfer" && !isReceivableCreation && !isReceivablePayment && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-secondary p-3"><div className="text-sm"><p>Kategori disarankan: <strong>{ALL_CATEGORIES.find((category) => category.id === effectiveCategoryId)?.name ?? "Belum ditentukan"}</strong></p>{reviewStatus === "NEEDS_REVIEW" && description.trim() && <p className="mt-1 text-xs text-amber-800">Periksa kategori sebelum menyimpan.</p>}</div><button type="button" onClick={() => setShowMore(true)} className="min-h-10 rounded-lg border bg-white px-3 text-sm font-semibold text-primary">Ubah</button></div>}
 
           {/* Opsi tambahan (§15) */}
           <button
@@ -832,20 +734,16 @@ export function TransactionFormPage() {
             <input type="checkbox" checked={auditIncluded} onChange={(event) => setAuditIncluded(event.target.checked)} className="mt-1 size-4" />
             <span><strong className="block">Masukkan ke pembukuan audit</strong><span className="text-xs text-muted-foreground">Ikut dihitung saat pembukuan audit aktif.</span></span>
           </label>
-          <Button type="submit" size="lg" className="w-full" disabled={save.isPending}>
-            <Save aria-hidden="true" />
-            Simpan
-          </Button>
+          <div className="entry-actions fixed inset-x-0 z-40 mx-auto flex max-w-[760px] gap-3 border-t bg-white p-4 shadow-lg lg:static lg:rounded-xl lg:border lg:shadow-none" style={{ bottom: `calc(${keyboardOffset}px + env(safe-area-inset-bottom))` }}>
+            <Button type="button" variant="outline" onClick={() => window.history.back()}>Batal</Button>
+            <Button type="submit" form="transaction-entry" size="lg" className="flex-1" disabled={save.isPending}><Save aria-hidden="true" />{save.isPending ? "Menyimpan…" : "Simpan"}</Button>
+          </div>
           {save.isError && (
             <p className="field-error text-center" role="alert">
               Transaksi belum tersimpan. Data isian tetap ada; coba lagi.
             </p>
           )}
-          {editing && (
-            <Link to="/transactions/$transactionId" params={{ transactionId: editing.id }} className="block text-center text-xs font-medium text-[var(--link)] underline">
-              Batal
-            </Link>
-          )}
+
         </CardContent>
         </form>
       </Card>

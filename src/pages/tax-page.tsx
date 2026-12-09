@@ -1,11 +1,8 @@
+import { Info, PiggyBank, Scale, TriangleAlert } from "lucide-react"
+import { useAuditBookView } from "@/lib/audit-book-view"
 import { useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faCircleInfo } from "@fortawesome/free-solid-svg-icons/faCircleInfo"
-import { faPiggyBank } from "@fortawesome/free-solid-svg-icons/faPiggyBank"
-import { faScaleBalanced } from "@fortawesome/free-solid-svg-icons/faScaleBalanced"
-import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons/faTriangleExclamation"
 
 import { Card, CardContent } from "@/components/ui/card"
 import { PageLoading } from "@/components/loading-screen"
@@ -18,6 +15,8 @@ import { monthsElapsedThisYear } from "@/lib/format"
 import { saveProfile } from "@/lib/store"
 
 export function TaxPage() {
+  const { auditMode, archived } = useAuditBookView()
+  const readOnly = auditMode || archived
   const queryClient = useQueryClient()
   const { data: transactions = [] } = useTransactions()
   const { data: profile } = useProfile()
@@ -44,10 +43,12 @@ export function TaxPage() {
 
   if (!profile || !overview) return <PageLoading label="Memuat data pajak…" />
 
+  const canEstimate = profile.taxScheme !== "NOT_CALCULATED"
   const alreadyReserved = profile.taxReserveConfirmed
   const additionalNeeded = Math.max(0, overview.recommendedTaxReserve - alreadyReserved)
 
   const saveConfirmed = () => {
+    if (readOnly) return
     const amount = parseAmountInput(confirmed ?? String(alreadyReserved))
     if (!Number.isSafeInteger(amount) || amount < 0) return
     saveProfile({ ...profile, taxReserveConfirmed: amount })
@@ -56,24 +57,25 @@ export function TaxPage() {
 
   return (
     <div className="space-y-4 pb-8">
-      <TaxCompliancePanel profile={profile} transactions={transactions} />
+      <header><h1 className="text-xl font-semibold">Pajak</h1><p className="text-sm text-muted-foreground">{auditMode ? "Proyeksi dari transaksi audit. Agenda pajak aktual tidak disertakan." : "Agenda, proyeksi, dan cadangan pajak."}</p></header>
+      {!auditMode && <TaxCompliancePanel profile={profile} transactions={transactions} />}
       <div className="pt-2">
-        <h2 className="flex items-center gap-2 text-lg tracking-tight"><FontAwesomeIcon icon={faPiggyBank} className="size-4 text-primary" aria-hidden="true" />Proyeksi dan cadangan</h2>
-        <p className="text-xs text-muted-foreground">Perkiraan ini bukan nominal tagihan pada agenda di atas.</p>
+        <h2 className="flex items-center gap-2 text-lg tracking-tight"><PiggyBank className="size-4 text-primary" aria-hidden="true" />Proyeksi dan cadangan</h2>
+        <p className="text-xs text-muted-foreground">Perkiraan berdasarkan transaksi pada buku aktif; bukan nominal tagihan.</p>
       </div>
       <Card>
         <CardContent className="p-6">
-          <h2 className="flex items-center gap-2 text-xl tracking-tight"><FontAwesomeIcon icon={faScaleBalanced} className="size-5 text-primary" aria-hidden="true" />Proyeksi Pajak {profile.fiscalYear}</h2>
+          <h2 className="flex items-center gap-2 text-xl tracking-tight"><Scale className="size-5 text-primary" aria-hidden="true" />Proyeksi Pajak {profile.fiscalYear}</h2>
           <dl className="mt-4 space-y-3 text-sm">
               <Row label="Omzet tahun ini" value={formatRupiah(overview.revenueYTD)} />
             <Row label="Proyeksi Omzet Setahun" value={formatRupiah(overview.projectedAnnualRevenue)} />
-            <Row label="Estimasi Pajak" value={formatRupiah(overview.estimatedTax)} strong />
+            <Row label="Estimasi Pajak" value={canEstimate ? formatRupiah(overview.estimatedTax) : "Belum tersedia"} strong />
             <Row label="Pajak Terbayar" value={formatRupiah(overview.taxPaid)} />
-            <Row label="Sisa Estimasi Pajak" value={formatRupiah(overview.remainingEstimatedTax)} strong />
+            <Row label="Sisa Estimasi Pajak" value={canEstimate ? formatRupiah(overview.remainingEstimatedTax) : "Belum tersedia"} strong />
           </dl>
           <div className="mt-4 rounded-xl bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
             <p className="flex items-start gap-1.5">
-              <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               {overview.explanation}
             </p>
           </div>
@@ -84,7 +86,7 @@ export function TaxPage() {
       {alerts.length > 0 && (
         <Card>
           <CardContent className="p-5">
-            <h2 className="flex items-center gap-2 text-lg tracking-tight"><FontAwesomeIcon icon={faTriangleExclamation} className="size-4 text-amber-600" aria-hidden="true" />Peringatan Pajak</h2>
+            <h2 className="flex items-center gap-2 text-lg tracking-tight"><TriangleAlert className="size-4 text-amber-600" aria-hidden="true" />Peringatan Pajak</h2>
             <ul className="mt-3 space-y-2">
               {alerts.map((alert) => (
                 <li
@@ -93,7 +95,7 @@ export function TaxPage() {
                     alert.level === "warning" ? "bg-red-50 text-red-900" : "bg-amber-50 text-amber-900"
                   }`}
                 >
-                  <FontAwesomeIcon icon={faTriangleExclamation} className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   {alert.text}
                 </li>
               ))}
@@ -104,20 +106,20 @@ export function TaxPage() {
 
       <Card>
         <CardContent className="p-6">
-            <h2 className="flex items-center gap-2 text-lg tracking-tight"><FontAwesomeIcon icon={faPiggyBank} className="size-4 text-primary" aria-hidden="true" />Cadangan Pajak</h2>
+            <h2 className="flex items-center gap-2 text-lg tracking-tight"><PiggyBank className="size-4 text-primary" aria-hidden="true" />Cadangan Pajak</h2>
           <p className="mt-1 text-xs text-muted-foreground">Rekomendasi dana pajak yang sebaiknya disisihkan.</p>
 
           <div className="mt-4 rounded-xl bg-primary/10 p-4">
             <p className="text-xs text-muted-foreground">Saran cadangan pajak</p>
             <p className="mt-1 text-3xl font-medium tabular-nums text-primary">
-              {formatRupiah(overview.recommendedTaxReserve)}
+              {canEstimate ? formatRupiah(overview.recommendedTaxReserve) : "Belum dapat dihitung"}
             </p>
           </div>
 
           <div className="mt-4 space-y-2 text-sm">
             <div className="flex flex-col items-end justify-between gap-1">
               <span className="text-muted-foreground">Sudah disisihkan</span>
-              <TextField
+              {readOnly ? <span className="font-semibold tabular-nums">{formatRupiah(alreadyReserved)}</span> : <TextField
                 type="amount"
                 prefix="Rp"
                 className="w-44"
@@ -125,11 +127,11 @@ export function TaxPage() {
                 value={confirmed ?? formatRupiah(alreadyReserved)}
                 onChange={(value) => setConfirmed(value)}
                 onBlur={saveConfirmed}
-              />
+              />}
             </div>
             <div className="flex justify-between border-t border-border/60 pt-2">
               <span className="font-medium">Tambahan yang perlu disisihkan</span>
-              <span className="font-semibold tabular-nums">{formatRupiah(additionalNeeded)}</span>
+              <span className="font-semibold tabular-nums">{canEstimate ? formatRupiah(additionalNeeded) : "Belum tersedia"}</span>
             </div>
           </div>
 

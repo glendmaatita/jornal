@@ -140,7 +140,7 @@ export function TaxCompliancePanel({ profile, transactions }: { profile: Busines
     <section className="space-y-4" aria-labelledby="tax-agenda-title">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 id="tax-agenda-title" className="flex items-center gap-2 text-xl tracking-tight"><BellRing className="size-5 text-primary" aria-hidden="true" />Agenda Pajak</h1>
+          <h2 id="tax-agenda-title" className="flex items-center gap-2 text-xl tracking-tight"><BellRing className="size-5 text-primary" aria-hidden="true" />Agenda Pajak</h2>
           <p className="mt-1 text-sm text-muted-foreground">{subject.label} · nominal aktual dan status setor/lapor.</p>
         </div>
       </div>
@@ -226,7 +226,7 @@ function TaxSetup({
   return (
     <Card>
       <CardContent className="space-y-4 p-5">
-        <div><h1 className="text-xl tracking-tight">Aktifkan agenda pajak</h1><p className="mt-1 text-sm text-muted-foreground">Pilih hanya kewajiban yang berlaku. SPT Tahunan ditambahkan otomatis.</p></div>
+        <div><h2 className="text-xl tracking-tight">Aktifkan agenda pajak</h2><p className="mt-1 text-sm text-muted-foreground">Pilih hanya kewajiban yang berlaku. SPT Tahunan ditambahkan otomatis.</p></div>
         {existingSubjects.length > 0 && (
           <div className="rounded-xl border border-border p-3">
             <p className="text-sm font-semibold">Company ini memakai wajib pajak yang sudah ada?</p>

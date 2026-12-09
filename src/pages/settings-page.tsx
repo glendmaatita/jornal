@@ -1,33 +1,9 @@
+import { usePageState } from "@/lib/use-page-state";
+import { useAuditBookView } from "@/lib/audit-book-view";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  Archive,
-  BellOff,
-  BellRing,
-  Building2,
-  Calendar,
-  ChevronRight,
-  Clock,
-  Download,
-  FileCog,
-  Gauge,
-  LayoutTemplate,
-  Plus,
-  RefreshCw,
-  Save,
-  Store,
-  Trash2,
-  Upload,
-  Users,
-  Wallet,
-} from "lucide-react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBrain } from "@fortawesome/free-solid-svg-icons/faBrain";
-import { faBuilding } from "@fortawesome/free-solid-svg-icons/faBuilding";
-import { faDatabase } from "@fortawesome/free-solid-svg-icons/faDatabase";
-import { faSliders } from "@fortawesome/free-solid-svg-icons/faSliders";
-import { faWallet } from "@fortawesome/free-solid-svg-icons/faWallet";
+import { Archive, BellOff, BellRing, Building2, Calendar, ChevronRight, Clock, Download, FileCog, Gauge, LayoutTemplate, Plus, RefreshCw, Save, Store, Trash2, Upload, Users, Wallet, Brain, Database, SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useAppDialog } from "@/components/ui/app-dialog-context";
@@ -98,6 +74,8 @@ const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
 ];
 
 export function SettingsPage() {
+  const { auditMode } = useAuditBookView();
+  const [section, setSection] = usePageState<string>("settings", "section", "profile", (v): v is string => ["profile", "finance", "automation", "data"].includes(String(v)));
   const dialog = useAppDialog();
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
@@ -221,7 +199,7 @@ export function SettingsPage() {
   if (!profile || !settings)
     return <PageLoading label="Memuat pengaturan…" />;
 
-  if (company?.status === "ARCHIVED") {
+  if (company?.status === "ARCHIVED" && !auditMode) {
     return (
       <div className="space-y-4 pb-8">
         <div>
@@ -264,6 +242,7 @@ export function SettingsPage() {
   }
 
   const saveAllChanges = async () => {
+    if (auditMode) return;
     const nextName = (nameDraft ?? company?.name ?? profile.businessName).trim();
     const nextAutoAccept = Number(autoAccept ?? settings.autoAccept);
     const nextNeedsReview = Number(needsReview ?? settings.needsReview);
@@ -351,6 +330,7 @@ export function SettingsPage() {
     }
   };
 
+  const hasChanges = [autoAccept, needsReview, businessTypeDraft, taxSchemeDraft, pkpStatusDraft, useAccountTrackingDraft, nameDraft, startDateDraft, fiscalYearDraft, openingBalanceDraft].some((value) => value !== null) || Object.keys(accountBalanceDrafts).length > 0;
   const useAccountTracking =
     useAccountTrackingDraft ?? profile.useAccountTracking;
 
@@ -358,8 +338,7 @@ export function SettingsPage() {
     <div className="space-y-4 pb-28">
       <div>
         <h1 className="flex items-center gap-2 text-xl tracking-tight">
-          <FontAwesomeIcon
-            icon={faSliders}
+          <SlidersHorizontal
             className="size-4 text-primary"
             aria-hidden="true"
           />
@@ -370,13 +349,16 @@ export function SettingsPage() {
         </p>
       </div>
 
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Bagian Pengaturan">{[{ key: "profile", label: "Profil" }, { key: "finance", label: "Keuangan" }, { key: "automation", label: "Otomatisasi" }, { key: "data", label: "Data" }].map((item) => <button key={item.key} type="button" aria-pressed={section === item.key} onClick={() => setSection(item.key)} className={`min-h-10 rounded-full border px-4 py-2 text-sm font-semibold ${section === item.key ? "bg-primary text-white" : "bg-white"}`}>{item.label}</button>)}</nav>
+      {section === "finance" && <AuditModeSetting />}
+      {auditMode && <p className="rounded-xl bg-secondary p-3 text-sm">Pengaturan keuangan audit hanya untuk dilihat. Gunakan pilihan Buku di atas untuk beralih ke aktual sebelum mengubah data.</p>}
+      <fieldset disabled={auditMode} className="space-y-4">
+      <div hidden={section !== "profile"} className="space-y-4">
       {/* Business / tax profile (§41) */}
-      <AuditModeSetting />
       <Card>
         <CardContent className="space-y-4 p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight">
-            <FontAwesomeIcon
-              icon={faBuilding}
+            <Building2
               className="size-4 text-primary"
               aria-hidden="true"
             />
@@ -447,7 +429,7 @@ export function SettingsPage() {
             }))}
           />
           <SelectField
-            label="Skema pajak (tax rules berversi)"
+            label="Skema pajak"
             value={selectedTaxScheme}
             onChange={(value) => setTaxSchemeDraft(value as TaxScheme)}
             options={SCHEMES.filter((scheme) =>
@@ -590,12 +572,13 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      </div>
+      <div hidden={section !== "finance"}>
       {/* Accounts & opening balances (§31, §46.4) */}
       <Card>
         <CardContent className="space-y-3 p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight">
-            <FontAwesomeIcon
-              icon={faWallet}
+            <Wallet
               className="size-4 text-primary"
               aria-hidden="true"
             />
@@ -745,12 +728,13 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      </div>
+      <div hidden={section !== "automation"} className="space-y-4">
       {/* Classification thresholds (§22) */}
       <Card>
         <CardContent className="space-y-3 p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight">
-            <FontAwesomeIcon
-              icon={faSliders}
+            <SlidersHorizontal
               className="size-4 text-primary"
               aria-hidden="true"
             />
@@ -764,13 +748,13 @@ export function SettingsPage() {
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextField
-              label="Auto-accept (mis. 0.90)"
+              label="Ambang otomatis (0–1)"
               icon={Gauge}
               value={autoAccept ?? String(settings.autoAccept)}
               onChange={(value) => setAutoAccept(value)}
             />
             <TextField
-              label="Butuh review (mis. 0.70)"
+              label="Ambang perlu ditinjau (0–1)"
               icon={Gauge}
               value={needsReview ?? String(settings.needsReview)}
               onChange={(value) => setNeedsReview(value)}
@@ -783,8 +767,7 @@ export function SettingsPage() {
       <Card>
         <CardContent className="space-y-3 p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight">
-            <FontAwesomeIcon
-              icon={faBrain}
+            <Brain
               className="size-4 text-primary"
               aria-hidden="true"
             />
@@ -895,12 +878,13 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      </div>
+      <div hidden={section !== "data"}>
       {/* Data */}
       <Card>
         <CardContent className="space-y-3 p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight">
-            <FontAwesomeIcon
-              icon={faDatabase}
+            <Database
               className="size-4 text-primary"
               aria-hidden="true"
             />
@@ -973,7 +957,11 @@ export function SettingsPage() {
           </button>
         </CardContent>
       </Card>
-      <div className="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[568px] rounded-2xl border border-white/70 bg-white/95 p-3 shadow-[0_8px_30px_rgb(27_29_77/0.18)] backdrop-blur">
+      </div>
+      </fieldset>
+      {!auditMode && (hasChanges || saveComplete || dataMessage) && <div className="sticky bottom-20 z-30 lg:bottom-4 rounded-2xl border bg-white p-3 shadow-lg">
+      <p className="mb-2 text-xs text-muted-foreground">Perubahan formulir disimpan dengan tombol ini. Pilihan pembukuan langsung berlaku.</p>
+
         {dataMessage && (
           <p className="mb-2 text-center text-xs text-muted-foreground" role="status">
             {dataMessage}
@@ -982,7 +970,7 @@ export function SettingsPage() {
         <Button
           type="button"
           className="w-full"
-          disabled={saving}
+          disabled={saving || !hasChanges}
           onClick={() => void saveAllChanges()}
         >
           <Save aria-hidden="true" />
@@ -992,7 +980,7 @@ export function SettingsPage() {
               ? "Perubahan tersimpan"
               : "Simpan perubahan"}
         </Button>
-      </div>
+      </div>}
     </div>
   );
 }

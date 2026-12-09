@@ -1,0 +1,7 @@
+import { Link } from "@tanstack/react-router"
+import { BookOpen, ChartNoAxesCombined, ChevronRight, ShieldCheck, Telescope } from "lucide-react"
+import { ReportsNav } from "@/components/reports-nav"
+
+export function ReportsPage() {
+  return <div className="space-y-4"><header><h1 className="text-xl font-semibold">Laporan</h1><p className="text-sm text-muted-foreground">Tinjau bisnis dan ekspor data dari pembukuan yang aktif.</p></header><ReportsNav active="overview" /><div className="grid gap-4 md:grid-cols-2">{([{ to: "/journal", title: "Jurnal Umum", description: "Debit dan kredit per periode · ekspor Excel", icon: BookOpen }, { to: "/insights", title: "Insights", description: "Ringkasan usaha, kategori biaya, dan tren", icon: ChartNoAxesCombined }, { to: "/safe-to-spend", title: "Dana aman dipakai", description: "Posisi kas dan cadangan hari ini", icon: ShieldCheck }, { to: "/forecast", title: "Proyeksi", description: "Estimasi dana untuk beberapa minggu ke depan", icon: Telescope }] as const).map((item) => <Link key={item.to} to={item.to} className="flex items-center gap-4 rounded-2xl border bg-white p-5 hover:border-primary/40"><item.icon className="size-6 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0 flex-1"><h2 className="font-semibold">{item.title}</h2><p className="mt-1 text-sm text-muted-foreground">{item.description}</p></div><ChevronRight className="size-4 shrink-0" aria-hidden="true" /></Link>)}</div></div>
+}

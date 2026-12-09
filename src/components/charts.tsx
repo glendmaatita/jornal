@@ -105,6 +105,7 @@ export function BarChart({ data, height = 140, color = "var(--primary)", ariaLab
   if (data.length === 0) return null
   const active = Math.max(0, Math.min(selected, data.length - 1))
   const maximum = Math.max(...data.map((datum) => Math.abs(datum.value)), 0)
+  if (maximum === 0) return <div role="group" aria-label={ariaLabel}><p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada nilai transaksi tercatat pada rentang grafik ini.</p><ChartTable headers={["Bulan", "Nilai"]} rows={data.map((datum) => [datum.label, formatRupiah(datum.value)])} /></div>
   const max = Math.max(maximum, 1)
   const barWidth = 100 / (data.length * 1.6)
 
@@ -143,6 +144,7 @@ export function DualBarChart({ data, height = 140 }: { data: { label: string; in
   if (data.length === 0) return null
   const active = Math.max(0, Math.min(selected, data.length - 1))
   const maximum = Math.max(...data.flatMap((datum) => [datum.in, datum.out]), 0)
+  if (maximum === 0) return <div role="group" aria-label="Grafik uang masuk dan keluar per bulan"><p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada uang masuk atau keluar tercatat pada rentang ini.</p><ChartTable headers={["Bulan", "Masuk", "Keluar"]} rows={data.map((datum) => [datum.label, formatRupiah(datum.in), formatRupiah(datum.out)])} /></div>
   const max = Math.max(maximum, 1)
   const groupWidth = 100 / data.length
   const barWidth = groupWidth * 0.3

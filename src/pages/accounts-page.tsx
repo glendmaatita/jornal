@@ -1,3 +1,4 @@
+import { useAuditBookView } from "@/lib/audit-book-view"
 import { useMemo, useRef, useState } from "react"
 import { Link, useSearch } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
@@ -84,7 +85,8 @@ export function AccountsPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState<AccountDraft>(EMPTY_DRAFT)
   const formRef = useRef<HTMLDivElement>(null)
-  const writable = isCompanyWritable()
+  const { auditMode } = useAuditBookView()
+  const writable = isCompanyWritable() && !auditMode
 
   const visibleAccounts = useMemo(() => accounts.filter((account) => {
     if (filter === "ALL") return true

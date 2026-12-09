@@ -66,7 +66,7 @@ export function MoreMenu({
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="absolute inset-x-0 bottom-0 mx-auto max-w-[600px] rounded-t-2xl bg-white p-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:top-[54px] sm:right-[max(20px,calc((100vw-600px)/2+20px))] sm:bottom-auto sm:w-64 sm:rounded-2xl sm:border sm:border-[#e4e8ed] sm:p-2 sm:shadow-[0_12px_40px_rgb(27_29_77/0.16)]"
+            className="absolute inset-x-0 bottom-0 mx-auto max-w-[600px] rounded-t-2xl bg-white p-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:top-[54px] sm:right-[max(20px,calc((100vw-1200px)/2+20px))] sm:bottom-auto sm:w-64 sm:rounded-2xl sm:border sm:border-[#e4e8ed] sm:p-2 sm:shadow-[0_12px_40px_rgb(27_29_77/0.16)]"
           >
             <div className="mb-1 flex items-center justify-between px-3 pt-1 sm:hidden">
               <span className="text-xs font-semibold uppercase tracking-wide text-[var(--body-text)]">Menu</span>

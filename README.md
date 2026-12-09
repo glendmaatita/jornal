@@ -43,6 +43,22 @@ bun run build
 bun run preview
 ```
 
+## Workspace UX
+
+The shared book selector remains visible while scrolling. Mobile navigation
+contains Beranda, Transaksi, Invoice and Laporan; desktop has a sidebar and wider
+report tables. Laporan links to Insights, Jurnal Umum, Safe To Spend and forecasts.
+
+Transaction forms prioritize amount, description and date. Less frequent types
+are under Lainnya, invoice linking is optional, and a separate Batal/Simpan action
+bar replaces the main navigation during entry. Settings is grouped into Profil,
+Keuangan, Otomatisasi and Data; its save action appears when there are changes.
+
+List/report filters are stored in the URL and per-company/per-book session state.
+Returning from details restores filters and scroll position. Unknown tax estimates
+are labeled as unavailable rather than zero. Audit projections exclude actual
+opening balances, reserves, obligation totals and persisted actual history.
+
 ## General journal
 
 Open **Menu → Jurnal Umum** (`/journal`) for a chronological debit/credit report
@@ -60,8 +76,10 @@ opening balances. Unclassified entries are marked for review.
 
 ## Audit book
 
-Settings → **Pembukuan audit** switches the active company to an isolated,
-read-only report view. It defaults to off. Select transactions with **Kelola
+**Buku: Aktual / Audit** in the workspace header switches the active company
+between books. Settings → **Keuangan → Pembukuan audit** controls the same
+preference, which defaults to off. Financial pages keep the same layout in both
+books; audit views are read-only. Select transactions with **Kelola
 tanda audit** in the transaction list, or the audit checkbox in the transaction
 form/detail. The actual book always retains every transaction.
 
@@ -71,7 +89,7 @@ transactions whose `auditIncluded` flag is explicitly `true`. Actual opening
 balances, reserves, unpaid invoice balances, tax obligations and historical
 snapshots are excluded. Invoice/customer report views show selected ledger
 payments; operational editing is available after switching to the actual book.
-CSV exports contain only selected audit transactions in the selected period.
+CSV exports contain only selected audit transactions in the current filtered view.
 Archived companies can switch between actual and audit reports using a
 company-scoped session preference. This does not write company settings or
 enqueue synchronization, and survives navigation and reloads in the same tab.

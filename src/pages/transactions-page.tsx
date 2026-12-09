@@ -1,10 +1,11 @@
+import { useAuditBookView } from "@/lib/audit-book-view"
+import { AuditReadOnlyNotice } from "@/components/book-switcher"
+import { usePageState, useRememberScroll } from "@/lib/use-page-state"
+import { auditBookCsv } from "@/lib/audit-book"
 import { useMemo, useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate, useSearch } from "@tanstack/react-router"
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faFilter } from "@fortawesome/free-solid-svg-icons/faFilter"
-import { faReceipt } from "@fortawesome/free-solid-svg-icons/faReceipt"
-import { RefreshCw, Search, ShieldQuestion } from "lucide-react"
+import { RefreshCw, Search, ShieldQuestion, ReceiptText } from "lucide-react"
 
 import { TransactionItem } from "@/components/transaction-item"
 import { Badge } from "@/components/ui/badge"
@@ -14,7 +15,7 @@ import { DateField } from "@/components/ui/date-field"
 import { SelectField } from "@/components/ui/select-field"
 import { TextField } from "@/components/ui/text-field"
 import { categoriesForKind } from "@/lib/categories"
-import { formatGroupLabel, todayIsoDate } from "@/lib/format"
+import { formatGroupLabel, parseAmountInput, todayIsoDate } from "@/lib/format"
 import { queryKeys, useTransactions } from "@/lib/queries"
 import { refreshPocketBaseFromServer } from "@/lib/pocketbase-sync"
 import { isCompanyWritable, resolveReview, setTransactionAuditIncluded } from "@/lib/store"
@@ -57,27 +58,35 @@ function defaultCategoryForReview(classification: TransactionClassification): st
 }
 
 export function TransactionsPage() {
-  const search = useSearch({ from: "/_app/transactions" }) as { filter?: string }
+  const { auditMode, archived } = useAuditBookView()
+  const writable = !auditMode && !archived && isCompanyWritable()
+  const search = useSearch({ from: "/_app/transactions" }) as { filter?: string; saved?: string }
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: transactions = [], isPending, isError, refetch } = useTransactions()
 
-  const [query, setQuery] = useState("")
-  const [direction, setDirection] = useState<TransactionDirection | "">("")
-  const [categoryId, setCategoryId] = useState<string>("")
-  const [classification, setClassification] = useState<TransactionClassification | "">("")
-  const [dateRange, setDateRange] = useState<{ start: string; end: string } | null>(null)
-  const [amountRange, setAmountRange] = useState<{ min: string; max: string } | null>(null)
-  const [reviewOnly, setReviewOnly] = useState(false)
+  const [query, setQuery] = usePageState("transactions", "q", "")
+  const [direction, setDirection] = usePageState<TransactionDirection | "">("transactions", "direction", "", (v): v is TransactionDirection | "" => ["", "MONEY_IN", "MONEY_OUT"].includes(String(v)))
+  const [categoryId, setCategoryId] = usePageState<string>("transactions", "category", "")
+  const [classification, setClassification] = usePageState<TransactionClassification | "">("transactions", "classification", "", (v): v is TransactionClassification | "" => v === "" || Object.keys(CLASSIFICATION_LABELS).includes(String(v)))
+  const [dateRange, setDateRange] = usePageState<{ start: string; end: string } | null>("transactions", "dates", null, (v): v is {start: string; end: string} | null => v === null || !!v && typeof v === "object" && typeof (v as {start?: unknown}).start === "string" && typeof (v as {end?: unknown}).end === "string")
+  const [amountRange, setAmountRange] = usePageState<{ min: string; max: string } | null>("transactions", "amounts", null, (v): v is {min: string; max: string} | null => v === null || !!v && typeof v === "object" && typeof (v as {min?: unknown}).min === "string" && typeof (v as {max?: unknown}).max === "string")
+  const [reviewOnly, setReviewOnly] = usePageState("transactions", "review", false)
   const [visibleCount, setVisibleCount] = useState(100)
   const [refreshing, setRefreshing] = useState(false)
   const [manageAudit, setManageAudit] = useState(false)
   const markAudit = useMutation({
-    mutationFn: async ({ id, included }: { id: string; included: boolean }) => setTransactionAuditIncluded(id, included),
+    mutationFn: async ({ id, included }: { id: string; included: boolean }) => { if (!writable) throw new Error("Beralih ke buku aktual untuk menandai transaksi."); return setTransactionAuditIncluded(id, included) },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.transactions }),
   })
 
-  const isReviewMode = search.filter === "review"
+  useRememberScroll("transactions", !isPending)
+  const [filtersOpen, setFiltersOpen] = useState(() => Boolean(categoryId || classification || dateRange || amountRange || reviewOnly))
+  const filterCount = [categoryId, classification, dateRange?.start || dateRange?.end, amountRange?.min || amountRange?.max, reviewOnly].filter(Boolean).length
+  const minAmount = amountRange?.min.trim() ? parseAmountInput(amountRange.min) : null
+  const maxAmount = amountRange?.max.trim() ? parseAmountInput(amountRange.max) : null
+  const filterError = dateRange?.start && dateRange.end && dateRange.start > dateRange.end ? "Tanggal awal harus sebelum atau sama dengan tanggal akhir." : [minAmount, maxAmount].some((amount) => amount !== null && (!Number.isSafeInteger(amount) || amount < 0)) ? "Nominal filter harus berupa rupiah utuh yang valid." : minAmount !== null && maxAmount !== null && minAmount > maxAmount ? "Nominal minimum harus lebih kecil atau sama dengan maksimum." : ""
+  const isReviewMode = search.filter === "review" && writable
   const hasActiveFilters = Boolean(
     query.trim() || direction || categoryId || classification || dateRange?.start || dateRange?.end
     || amountRange?.min || amountRange?.max || reviewOnly,
@@ -105,6 +114,7 @@ export function TransactionsPage() {
   }
 
   const filtered = useMemo(() => {
+    if (filterError) return []
     let result = [...transactions]
     if (isReviewMode) {
       result = result.filter((transaction) => transaction.reviewStatus === "NEEDS_REVIEW")
@@ -125,10 +135,8 @@ export function TransactionsPage() {
       if (dateRange.end) result = result.filter((transaction) => transaction.transactionDate <= dateRange.end)
     }
     if (amountRange) {
-      const min = Number(amountRange.min.replace(/[^\d]/g, ""))
-      const max = Number(amountRange.max.replace(/[^\d]/g, ""))
-      if (min > 0) result = result.filter((transaction) => transaction.amount >= min)
-      if (max > 0) result = result.filter((transaction) => transaction.amount <= max)
+      if (minAmount !== null) result = result.filter((transaction) => transaction.amount >= minAmount)
+      if (maxAmount !== null) result = result.filter((transaction) => transaction.amount <= maxAmount)
     }
     if (query.trim()) {
       const text = query.trim().toLowerCase()
@@ -140,7 +148,7 @@ export function TransactionsPage() {
       )
     }
     return result.sort((a, b) => b.transactionDate.localeCompare(a.transactionDate) || b.createdAt.localeCompare(a.createdAt))
-  }, [transactions, isReviewMode, reviewOnly, direction, categoryId, classification, dateRange, amountRange, query])
+  }, [transactions, isReviewMode, reviewOnly, direction, categoryId, classification, dateRange, amountRange, minAmount, maxAmount, filterError, query])
 
   const grouped = useMemo(() => {
     const groups = new Map<string, typeof filtered>()
@@ -159,6 +167,7 @@ export function TransactionsPage() {
 
   const resolve = useMutation({
     mutationFn: ({ id, classification }: { id: string; classification: TransactionClassification }) => {
+      if (!writable) throw new Error("Buku ini hanya dapat dilihat.")
       const categoryId = defaultCategoryForReview(classification)
       return Promise.resolve(resolveReview(id, classification, categoryId))
     },
@@ -171,8 +180,12 @@ export function TransactionsPage() {
 
   return (
     <div className="space-y-3 pb-8">
+      <header><h1 className="text-xl font-semibold">Transaksi</h1><p className="text-sm text-muted-foreground">Cari dan tinjau transaksi pada pembukuan aktif.</p></header>
+      {auditMode && <AuditReadOnlyNotice />}
+      {filterError && <p role="alert" className="rounded-xl border border-destructive/30 bg-white p-3 text-sm text-destructive">{filterError}</p>}
+      {search.saved && !auditMode && <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Transaksi tersimpan.<Link to="/transactions/$transactionId" params={{ transactionId: search.saved }} className="font-semibold underline">Lihat transaksi</Link></p>}
       {/* Review queue banner (§24) */}
-      {reviewItems.length > 0 && !isReviewMode && (
+      {writable && reviewItems.length > 0 && !isReviewMode && (
         <button
           type="button"
           onClick={() => void navigate({ to: "/transactions", search: { filter: "review" } })}
@@ -187,7 +200,7 @@ export function TransactionsPage() {
       )}
       {isReviewMode && (
         <div className="flex items-center justify-between">
-          <h1 className="flex items-center gap-2 text-xl"><FontAwesomeIcon icon={faReceipt} className="size-4 text-primary" aria-hidden="true" />Butuh Konfirmasi</h1>
+          <h1 className="flex items-center gap-2 text-xl"><ReceiptText className="size-4 text-primary" aria-hidden="true" />Butuh Konfirmasi</h1>
           <Button variant="ghost" size="sm" onClick={() => void navigate({ to: "/transactions" })}>
             Tutup
           </Button>
@@ -204,15 +217,18 @@ export function TransactionsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Cari deskripsi atau nominal…"
-              className="field-shell h-[50px] w-full !py-0 pl-10 text-[15px] outline-none placeholder:text-[var(--placeholder)]"
+              className="field-shell h-[50px] w-full !py-0 pl-10 text-[15px] !pl-11 outline-none placeholder:text-[var(--placeholder)]"
             />
           </div>
 
-          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-label="Filter transaksi"><FontAwesomeIcon icon={faFilter} className="size-3.5" aria-hidden="true" /></span>
+          <div className="flex flex-wrap items-center gap-2">
             <FilterChip active={direction === ""} onClick={() => setDirection("")}>Semua</FilterChip>
             <FilterChip active={direction === "MONEY_IN"} onClick={() => setDirection(direction === "MONEY_IN" ? "" : "MONEY_IN")}>Masuk</FilterChip>
             <FilterChip active={direction === "MONEY_OUT"} onClick={() => setDirection(direction === "MONEY_OUT" ? "" : "MONEY_OUT")}>Keluar</FilterChip>
+            <Button variant="outline" className="!px-3" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>Filter{filterCount > 0 ? ` (${filterCount})` : ""}</Button>
+          </div>
+          <div hidden={!filtersOpen} className="space-y-3 rounded-xl border bg-white p-4">
+          <div className="flex flex-wrap gap-2">
             <SelectField
               aria-label="Filter kategori"
               size="compact"
@@ -254,6 +270,8 @@ export function TransactionsPage() {
               <TextField label="Nominal maks" type="numeric" prefix="Rp" value={amountRange.max} onChange={(max) => setAmountRange({ ...amountRange, max })} />
             </div>
           )}
+          {hasActiveFilters && <Button variant="ghost" onClick={clearFilters}>Hapus semua filter</Button>}
+          </div>
         </>
       )}
 
@@ -283,7 +301,15 @@ export function TransactionsPage() {
         </p>
       )}
 
-      {!isReviewMode && isCompanyWritable() && <Button variant="outline" size="sm" aria-pressed={manageAudit} onClick={() => setManageAudit((value) => !value)}>{manageAudit ? "Selesai menandai audit" : "Kelola tanda audit"}</Button>}
+      {auditMode && <Button variant="outline" disabled={isPending || isError || Boolean(filterError)} onClick={() => {
+        const url = URL.createObjectURL(new Blob([auditBookCsv(filtered)], { type: "text/csv;charset=utf-8" }))
+        const anchor = document.createElement("a")
+        anchor.href = url
+        anchor.download = "jornal-transaksi-audit.csv"
+        anchor.click()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }}>Ekspor transaksi audit · CSV</Button>}
+      {!isReviewMode && writable && <Button variant="outline" size="sm" aria-pressed={manageAudit} onClick={() => setManageAudit((value) => !value)}>{manageAudit ? "Selesai menandai audit" : "Kelola tanda audit"}</Button>}
       {markAudit.isError && <p role="alert" className="text-sm text-destructive">{markAudit.error.message}</p>}
       {!isReviewMode &&
         grouped.map(([date, items]) => (

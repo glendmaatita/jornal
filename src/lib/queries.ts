@@ -1,7 +1,7 @@
 // React data layer: reads from the local store and invalidates on any
 // financial event (§57) or cross-tab storage change.
 
-import { useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 import {
@@ -23,7 +23,9 @@ import type { SafeToSpendInput } from "@/lib/safe-to-spend"
 import { loadCachedTaxInbox, taxComplianceEnabled } from "@/lib/tax-compliance-client"
 import { useTaxAgenda, useTaxConfiguration } from "@/lib/tax-compliance-queries"
 import { PERSISTENT_CACHE_UPDATED_EVENT } from "@/lib/persistent-cache"
-import type { FinancialEvent } from "@/lib/types"
+import type { Account, BusinessProfile, FinancialEvent, Reserve, Transaction } from "@/lib/types"
+import { currentAuditBookMode, useAuditBookView } from "@/lib/audit-book-view"
+import { auditBook } from "@/lib/audit-book"
 
 // Keys include the active tenant. This prevents React Query from briefly
 // rendering the previous account while auth and local storage switch.
@@ -45,7 +47,7 @@ export function useFinancialEvents() {
     const syncBadge = async () => {
       const badge = (navigator as Navigator & { setAppBadge?: (count?: number) => Promise<void> }).setAppBadge
       if (!badge) return
-      const auditMode = loadSettings().auditMode === true
+      const auditMode = currentAuditBookMode()
       const pending = loadTransactions().filter((transaction) => (!auditMode || transaction.auditIncluded === true) && transaction.reviewStatus === "NEEDS_REVIEW").length
       let taxPending = 0
       if (taxComplianceEnabled && !auditMode) {
@@ -111,20 +113,28 @@ export function useFinancialEvents() {
   }, [queryClient])
 }
 
-export function useTransactions() {
-  return useQuery({ queryKey: queryKeys.transactions, queryFn: loadTransactions, staleTime: Number.POSITIVE_INFINITY })
+export function useTransactions(actual = false) {
+  const { auditMode } = useAuditBookView()
+  const select = useCallback((items: Transaction[]) => auditMode && !actual ? items.filter((item) => item.auditIncluded === true) : items, [auditMode, actual])
+  return useQuery({ queryKey: queryKeys.transactions, queryFn: loadTransactions, select, staleTime: Number.POSITIVE_INFINITY })
 }
 
-export function useAccounts() {
-  return useQuery({ queryKey: queryKeys.accounts, queryFn: loadAccounts, staleTime: Number.POSITIVE_INFINITY })
+export function useAccounts(actual = false) {
+  const { auditMode } = useAuditBookView()
+  const select = useCallback((items: Account[]) => auditMode && !actual ? items.map((item) => ({ ...item, openingBalance: 0 })) : items, [auditMode, actual])
+  return useQuery({ queryKey: queryKeys.accounts, queryFn: loadAccounts, select, staleTime: Number.POSITIVE_INFINITY })
 }
 
 export function useReserves() {
-  return useQuery({ queryKey: queryKeys.reserves, queryFn: loadReserves, staleTime: Number.POSITIVE_INFINITY })
+  const { auditMode } = useAuditBookView()
+  const select = useCallback((items: Reserve[]) => auditMode ? [] : items, [auditMode])
+  return useQuery({ queryKey: queryKeys.reserves, queryFn: loadReserves, select, staleTime: Number.POSITIVE_INFINITY })
 }
 
-export function useProfile() {
-  return useQuery({ queryKey: queryKeys.profile, queryFn: loadProfile, staleTime: Number.POSITIVE_INFINITY })
+export function useProfile(actual = false) {
+  const { auditMode } = useAuditBookView()
+  const select = useCallback((profile: BusinessProfile) => auditMode && !actual ? auditBook([], [], profile).profile : profile, [auditMode, actual])
+  return useQuery({ queryKey: queryKeys.profile, queryFn: loadProfile, select, staleTime: Number.POSITIVE_INFINITY })
 }
 
 export function useSettings() {
@@ -151,8 +161,10 @@ export function useCategoryMap() {
 /** Maps the subject-level tax agenda into the financial engines without
  * treating reminders as new cash flows or stacking a second tax reserve. */
 export function useTaxComplianceSnapshot(): SafeToSpendInput["taxCompliance"] {
+  const { auditMode } = useAuditBookView()
   const taxConfiguration = useTaxConfiguration()
   const taxAgenda = useTaxAgenda()
+  if (auditMode) return undefined
   const activeCompanyId = getCompanyScope().companyId
   const today = new Date().toISOString().slice(0, 10)
   const active = (membership: { effective_from: string; effective_until: string }) =>
@@ -173,6 +185,7 @@ export function useTaxComplianceSnapshot(): SafeToSpendInput["taxCompliance"] {
 
 /** Combined Safe To Spend engine result (§58 — always recomputed from financial state). */
 export function useSafeToSpendResult() {
+  const { auditMode } = useAuditBookView()
   const { data: transactions = [] } = useTransactions()
   const { data: accounts = [] } = useAccounts()
   const { data: reserves = [] } = useReserves()
@@ -184,7 +197,7 @@ export function useSafeToSpendResult() {
   const taxVersion = taxCompliance ? `${taxCompliance.sharedSubject}:${taxCompliance.knownRemaining}:${taxCompliance.hasUnknownAmounts}` : ""
 
   return useQuery({
-    queryKey: [...queryKeys.transactions, "safe-to-spend", profile?.updatedAt ?? "", transactionVersion, accountVersion, reserveVersion, taxVersion],
+    queryKey: [...queryKeys.transactions, "safe-to-spend", auditMode, profile?.updatedAt ?? "", profile?.openingBalance, transactionVersion, accountVersion, reserveVersion, taxVersion],
     queryFn: () => {
       if (!profile) return null
       return computeSafeToSpend({ transactions, accounts, profile, reserves, taxCompliance })

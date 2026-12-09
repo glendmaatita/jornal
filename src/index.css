@@ -30,10 +30,10 @@
   color-scheme: light;
   --white-color: #ffffff;
   --main-dark: #1b1d4d;
-  --link: #cc1f66;
+  --link: #16579d;
   --mint: #3eb290;
   --body-text: #4c4c60;
-  --placeholder: #ced6e1;
+  --placeholder: #64748b;
 
   --background: #edf0f2;
   --foreground: #1b1d4d;
@@ -565,7 +565,7 @@ input[type="checkbox"]:disabled {
 
 /* ── Money accents ── */
 .money-in {
-  color: var(--mint);
+  color: #14795e;
 }
 
 .bg-money-in {
@@ -588,3 +588,10 @@ input[type="checkbox"]:disabled {
     padding-top: env(safe-area-inset-top);
   }
 }
+
+/* Shared workspace layout: full-width reports on desktop, readable forms. */
+@media (min-width: 1024px) {
+  .app-main > .space-y-4 { padding-bottom: 32px; }
+  .entry-page { max-width: 760px; margin-inline: auto; }
+}
+[hidden] { display: none !important; }

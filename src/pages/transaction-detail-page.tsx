@@ -1,3 +1,6 @@
+import { PageLoading } from "@/components/loading-screen"
+import { useAuditBookView } from "@/lib/audit-book-view"
+import { AuditReadOnlyNotice } from "@/components/book-switcher"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { ArrowLeft, Copy, Pencil, Trash2 } from "lucide-react"
@@ -19,10 +22,12 @@ import { useAttachmentUrl } from "@/lib/use-attachment-url"
 
 export function TransactionDetailPage({ transactionId }: { transactionId: string }) {
   const dialog = useAppDialog()
-  const writable = isCompanyWritable()
+  const { auditMode } = useAuditBookView()
+  const writable = isCompanyWritable() && !auditMode
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { data: transactions = [] } = useTransactions()
+  const transactionsQuery = useTransactions()
+  const { data: transactions = [] } = transactionsQuery
   const accountMap = useAccountMap()
   const markAudit = useMutation({
     mutationFn: async (included: boolean) => setTransactionAuditIncluded(transactionId, included),
@@ -38,7 +43,7 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
   const relatedInvoice = useQuery({
     queryKey: ["invoice", "detail", invoiceId],
     queryFn: () => getInvoice(invoiceId!),
-    enabled: Boolean(invoiceId),
+    enabled: Boolean(invoiceId) && !auditMode,
   })
 
   const remove = useMutation({
@@ -57,11 +62,13 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
     },
   })
 
+  if (transactionsQuery.isPending) return <PageLoading label="Memuat transaksi…" />
+  if (transactionsQuery.isError) return <p role="alert">Transaksi belum tersedia. Periksa koneksi dan muat ulang halaman.</p>
   if (!transaction) {
     return (
       <Card className="mt-8 border-dashed">
         <CardContent className="p-8 text-center">
-          <p className="text-sm text-muted-foreground">Transaksi tidak ditemukan.</p>
+          <p className="text-sm text-muted-foreground">{auditMode ? "Transaksi tidak termasuk pembukuan audit." : "Transaksi tidak ditemukan."}</p>
           <Link to="/transactions" className={buttonClasses()}>
             <ArrowLeft aria-hidden="true" />
             Semua transaksi
@@ -81,6 +88,7 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
         Kembali
       </Button>
 
+      {auditMode && <AuditReadOnlyNotice />}
       <Card className="mt-3">
         <CardContent className="p-6">
           <label className="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border bg-secondary/40 p-3 text-sm">
