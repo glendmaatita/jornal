@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test"
 
 const backend = "http://127.0.0.1:8090"
 
-test("audit mode isolates all reports, exports and deep links and restores the actual book", async ({ page, request }, testInfo) => {
+test("audit mode isolates all reports, exports and deep links and restores the actual book", async ({ page, request, browser, context }, testInfo) => {
+  test.setTimeout(60_000)
   await page.setViewportSize({ width: 360, height: 800 })
   const adminAuth = await request.post(`${backend}/api/collections/_superusers/auth-with-password`, { data: { identity: "e2e-admin@jornal.test", password: "StrongPass123!" } })
   expect(adminAuth.ok()).toBeTruthy()
@@ -17,7 +18,7 @@ test("audit mode isolates all reports, exports and deep links and restores the a
   const setup = await request.post(`${backend}/api/jornal/companies/setup`, { headers: { Authorization: auth.token }, data: {
     name: "Audit Browser", creationKey: crypto.randomUUID(), requestId: crypto.randomUUID(), initialSetup: true,
     profile: { businessName: "Audit Browser", businessType: "INDIVIDUAL", businessStartDate: `${today.slice(0, 4)}-01-01`, fiscalYear: Number(today.slice(0, 4)), taxScheme: "NOT_CALCULATED", pkpStatus: false, useAccountTracking: true, openingBalance: 9_000_000, taxReserveConfirmed: 5_000_000, lastBalanceCheckIn: null, lastCheckedBalance: null, lastCheckInDelta: null, onboardingCompletedAt: now, createdAt: now, updatedAt: now },
-    accounts: [{ id: "audit-bank", name: "Bank Audit", type: "BANK", enabled: true, openingBalance: 9_000_000, includedInCash: true }],
+    accounts: [{ id: "audit-bank", name: "Bank Audit", type: "BANK", enabled: true, openingBalance: 9_000_000, includedInCash: true, createdAt: now, updatedAt: now }],
   } })
   expect(setup.ok()).toBeTruthy()
   const company = await setup.json()
@@ -60,6 +61,35 @@ test("audit mode isolates all reports, exports and deep links and restores the a
       expect(rejected.status()).toBe(409)
     }
   }
+  await go("/insights")
+  const revenueChart = page.getByRole("group", { name: "Tren omzet per bulan", exact: true })
+  await revenueChart.locator("[data-chart-trigger]").last().hover()
+  await expect(page.getByRole("tooltip")).toContainText("Rp51.100.000")
+  await expect(page.getByRole("tooltip")).toContainText("Bulan berjalan")
+  const tooltipBox = await page.getByRole("tooltip").boundingBox()
+  expect(tooltipBox!.x).toBeGreaterThanOrEqual(8)
+  expect(tooltipBox!.x + tooltipBox!.width).toBeLessThanOrEqual(352)
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("tooltip")).toHaveCount(0)
+  await revenueChart.locator("button[aria-pressed]").last().focus()
+  await expect(page.getByRole("tooltip")).toContainText("Rp51.100.000")
+  await page.keyboard.press("Escape")
+  const cashflowChart = page.getByRole("group", { name: "Grafik uang masuk dan keluar per bulan", exact: true })
+  await cashflowChart.locator("[data-chart-trigger]").last().hover()
+  await expect(page.getByRole("tooltip")).toContainText("Masuk")
+  await expect(page.getByRole("tooltip")).toContainText("Keluar")
+  await expect(page.getByRole("tooltip")).toContainText("+Rp51.100.000")
+  await page.screenshot({ path: testInfo.outputPath("chart-tooltip-mobile.png") })
+  await page.keyboard.press("Escape")
+  const touchContext = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, storageState: await context.storageState() })
+  try {
+    const touchPage = await touchContext.newPage()
+    await touchPage.goto(`http://127.0.0.1:4173/insights?company=${company.id}`)
+    await touchPage.getByRole("group", { name: "Tren omzet per bulan", exact: true }).locator("[data-chart-trigger]").last().tap()
+    await expect(touchPage.getByRole("tooltip")).toContainText("Rp51.100.000")
+    await touchPage.getByRole("heading", { name: "Insights", exact: true }).tap()
+    await expect(touchPage.getByRole("tooltip")).toHaveCount(0)
+  } finally { await touchContext.close() }
   await go("/settings")
   await page.getByRole("switch", { name: "Aktifkan pembukuan audit" }).click()
   await expect(page.getByRole("switch", { name: "Aktifkan pembukuan audit" })).toBeChecked()

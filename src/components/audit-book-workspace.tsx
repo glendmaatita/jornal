@@ -128,8 +128,8 @@ export function AuditBookWorkspace({ pathname }: { pathname: string }) {
       <Panel title="Insight otomatis">{!insights.sufficientData ? <p className="text-sm text-muted-foreground">Butuh transaksi audit pada 3 bulan selesai, termasuk 2 bulan terakhir.</p> : insights.insights.length === 0 ? <p className="text-sm text-muted-foreground">Tidak ada perubahan yang melewati ambang insight pada dua bulan selesai terakhir.</p> : <ul className="space-y-2 text-sm">{insights.insights.map((item) => <li key={item.id}>{item.text}</li>)}</ul>}</Panel>
       {validPeriod && <Panel title={`Ringkasan · ${period.label}`}><dl><Amount label="Omzet" value={revenue} /><Amount label="Biaya usaha" value={expense} /><Amount label="Surplus operasional" value={revenue - expense} /></dl></Panel>}
       <p className="text-xs text-muted-foreground">Grafik memakai 6 bulan terakhir; bulan berjalan berisi data sementara.</p>
-      <Panel title="Tren omzet"><BarChart ariaLabel="Omzet audit" data={trends.map((point) => ({ label: point.label, value: point.revenue, partial: point.partial }))} /></Panel>
-      <Panel title="Tren biaya usaha"><BarChart ariaLabel="Biaya usaha audit" data={trends.map((point) => ({ label: point.label, value: point.businessExpense, partial: point.partial }))} color="#b45309" /></Panel>
+      <Panel title="Tren omzet"><BarChart ariaLabel="Omzet audit" valueLabel="Omzet" data={trends.map((point) => ({ label: point.label, value: point.revenue, partial: point.partial }))} /></Panel>
+      <Panel title="Tren biaya usaha"><BarChart ariaLabel="Biaya usaha audit" valueLabel="Biaya usaha" data={trends.map((point) => ({ label: point.label, value: point.businessExpense, partial: point.partial }))} color="#b45309" /></Panel>
       <Panel title="Tren cashflow"><DualBarChart data={trends.map((point) => ({ label: point.label, in: point.moneyIn, out: point.moneyOut, partial: point.partial }))} /></Panel>
     </>}
 

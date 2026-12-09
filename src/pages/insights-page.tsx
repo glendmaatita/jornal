@@ -200,7 +200,7 @@ export function InsightsPage() {
         <CardContent className="p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight"><FontAwesomeIcon icon={faArrowTrendUp} className="size-4 text-emerald-500" aria-hidden="true" />Tren Omzet — 6 bulan</h2>
           <div className="mt-3">
-            <BarChart data={chartMonths.map((point) => ({ label: point.label, value: point.revenue, partial: point.partial }))} ariaLabel="Tren omzet per bulan" />
+            <BarChart data={chartMonths.map((point) => ({ label: point.label, value: point.revenue, partial: point.partial }))} ariaLabel="Tren omzet per bulan" valueLabel="Omzet" />
           </div>
         </CardContent>
       </Card>
@@ -209,7 +209,7 @@ export function InsightsPage() {
         <CardContent className="p-5">
           <h2 className="flex items-center gap-2 text-lg tracking-tight"><FontAwesomeIcon icon={faArrowTrendDown} className="size-4 text-rose-500" aria-hidden="true" />Tren Pengeluaran Bisnis — 6 bulan</h2>
           <div className="mt-3">
-            <BarChart data={chartMonths.map((point) => ({ label: point.label, value: point.businessExpense, partial: point.partial }))} color="#b45309" ariaLabel="Tren pengeluaran bisnis per bulan" />
+            <BarChart data={chartMonths.map((point) => ({ label: point.label, value: point.businessExpense, partial: point.partial }))} color="#b45309" ariaLabel="Tren pengeluaran bisnis per bulan" valueLabel="Biaya usaha" />
           </div>
         </CardContent>
       </Card>
