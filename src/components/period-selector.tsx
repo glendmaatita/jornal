@@ -1,3 +1,4 @@
+import { SelectField } from "@/components/ui/select-field"
 import { DateField } from "@/components/ui/date-field"
 import { cn } from "@/lib/utils"
 import type { PeriodPreset } from "@/lib/period"
@@ -24,7 +25,13 @@ export function PeriodSelector({ preset, custom, onChange, onCustomChange }: Per
       <div className="grid grid-cols-3 gap-2">
         {PRESETS.filter((option) => ["week", "month", "custom"].includes(option.value)).map((option) => <button key={option.value} type="button" aria-pressed={preset === option.value} onClick={() => onChange(option.value)} className={cn("min-h-11 rounded-xl border px-2 py-2 text-sm font-semibold leading-tight", preset === option.value ? "border-primary bg-primary text-white" : "bg-white")}>{option.label}</button>)}
       </div>
-      <label className="flex items-center justify-between gap-3 text-xs text-muted-foreground"><span>Periode lain</span><select aria-label="Periode lain" className="min-h-10 rounded-lg border bg-white px-3 text-sm text-foreground" value={["today", "last_month", "year"].includes(preset) ? preset : ""} onChange={(event) => onChange(event.target.value as PeriodPreset)}><option value="" disabled>Pilih periode</option>{PRESETS.filter((option) => ["today", "last_month", "year"].includes(option.value)).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span>Periode lain</span>
+        <SelectField aria-label="Periode lain" size="compact" placeholder="Pilih periode"
+          value={["today", "last_month", "year"].includes(preset) ? preset : ""}
+          onChange={(value) => { if (value) onChange(value as PeriodPreset) }}
+          options={PRESETS.filter((option) => ["today", "last_month", "year"].includes(option.value))} />
+      </div>
       {preset === "custom" && (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <DateField

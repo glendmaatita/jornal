@@ -24,7 +24,6 @@ export interface TextFieldProps {
   autoFocus?: boolean
   className?: string
   inputClassName?: string
-  list?: string
 }
 
 /**
@@ -48,7 +47,6 @@ export function TextField({
   autoFocus,
   className,
   inputClassName,
-  list,
 }: TextFieldProps) {
   const id = useId()
   const [focused, setFocused] = useState(false)
@@ -103,7 +101,6 @@ export function TextField({
         placeholder={placeholder}
         disabled={disabled}
         autoFocus={autoFocus}
-        list={list}
         aria-label={label}
         aria-invalid={Boolean(error)}
         className={cn(

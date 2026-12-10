@@ -45,13 +45,13 @@ bun run preview
 
 ## Workspace UX
 
-The shared book selector remains visible while scrolling. Mobile navigation
+The audit book on/off switch lives in Settings → Dasar. Mobile navigation
 contains Beranda, Transaksi, Invoice and Laporan; desktop has a sidebar and wider
 report tables. Laporan links to Insights, Jurnal Umum, Safe To Spend and forecasts.
 
 Transaction forms prioritize amount, description and date. Less frequent types
 are under Lainnya, invoice linking is optional, and a separate Batal/Simpan action
-bar replaces the main navigation during entry. Settings is grouped into Profil,
+bar replaces the main navigation during entry. Settings is grouped into Dasar,
 Keuangan, Otomatisasi and Data; its save action appears when there are changes.
 
 List/report filters are stored in the URL and per-company/per-book session state.
@@ -76,9 +76,8 @@ opening balances. Unclassified entries are marked for review.
 
 ## Audit book
 
-**Buku: Aktual / Audit** in the workspace header switches the active company
-between books. Settings → **Keuangan → Pembukuan audit** controls the same
-preference, which defaults to off. Financial pages keep the same layout in both
+Settings → **Dasar → Pembukuan audit** is the only on/off control for the active
+company’s book. It defaults to off. Financial pages keep the same layout in both
 books; audit views are read-only. Select transactions with **Kelola
 tanda audit** in the transaction list, or the audit checkbox in the transaction
 form/detail. The actual book always retains every transaction.

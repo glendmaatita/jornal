@@ -1,5 +1,5 @@
 import { useAuditBookView } from "@/lib/audit-book-view"
-import { AuditReadOnlyNotice } from "@/components/book-switcher"
+import { AuditReadOnlyNotice } from "@/components/audit-read-only-notice"
 import { usePageState, useRememberScroll } from "@/lib/use-page-state"
 import { auditBookCsv } from "@/lib/audit-book"
 import { useMemo, useState } from "react"

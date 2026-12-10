@@ -19,7 +19,6 @@ import { disablePushNotifications } from "@/lib/push-client"
 import { setDataScope, setTenantScope } from "@/lib/store"
 import { cn } from "@/lib/utils"
 import { useAuditBookView } from "@/lib/audit-book-view"
-import { BookSwitcher } from "@/components/book-switcher"
 
 // Deferred below the first paint: PocketBase sync + recurring rules pull in
 // the store/query/tax graph, which is not needed to render the shell.
@@ -168,9 +167,9 @@ export function AppShell() {
         </div>
       </header>
 
-      <div className="sticky top-[50px] z-30 border-b border-border/70 bg-[var(--background)]"><div className="mx-auto max-w-[1200px] px-5 py-2 lg:pl-[252px]"><BookSwitcher /></div></div>
       <DesktopNav pathname={pathname} />
       <main className="app-main mx-auto max-w-[1200px] px-5 pt-5 lg:pl-[252px]">
+        {auditMode && <p role="status" className="mb-4 rounded-xl border bg-secondary p-3 text-sm">Pembukuan audit aktif · hanya transaksi bertanda · saldo awal Rp0</p>}
         {company?.status === "ARCHIVED" && <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">{company.name} diarsipkan. Data hanya dapat dilihat dan diekspor.</p>}
         <Suspense fallback={<PageLoading />}>
           {settingsQuery.isPending ? <PageLoading /> : settingsQuery.isError ? <p role="alert">Pengaturan pembukuan gagal dimuat. Muat ulang aplikasi.</p> : auditMode && !sharedAuditRoute && !pathname.startsWith("/companies") ? <AuditBookWorkspace key={`${company?.id}:${pathname}`} pathname={pathname} /> : entryRoute && company?.status === "ARCHIVED" ? <p role="status">Company arsip hanya dapat dilihat dan diekspor.</p> : <div key={`${company?.id}:${auditMode ? "audit" : "actual"}`}><Outlet /></div>}
@@ -214,8 +213,8 @@ function BottomNav({ pathname, readOnly, auditMode }: { pathname: string; readOn
           ))}
 
           <div className="relative flex justify-center">
-            {auditMode ? (<BookSwitcher action compact />) : readOnly ? (
-              <Link to="/settings" className="absolute -top-7 grid size-[52px] place-items-center rounded-full bg-secondary text-primary shadow-sm" aria-label={auditMode ? "Beralih ke aktual untuk mencatat" : "Company diarsipkan"}><BookOpen className="size-5" aria-hidden="true" /></Link>
+            {readOnly ? (
+              <Link to="/settings" className="absolute -top-7 grid size-[52px] place-items-center rounded-full bg-secondary text-primary shadow-sm" aria-label={auditMode ? "Buka Pengaturan pembukuan audit" : "Company diarsipkan"}><BookOpen className="size-5" aria-hidden="true" /></Link>
             ) : (
               <button
                 type="button"
@@ -291,5 +290,5 @@ function TabLink({
 }
 
 function DesktopNav({ pathname }: { pathname: string }) {
-  return <aside className="fixed bottom-5 top-[132px] z-20 hidden w-[212px] rounded-2xl border bg-white p-3 lg:block" style={{ left: "max(20px, calc((100vw - 1200px) / 2 + 20px))" }}><p className="px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ruang kerja</p><nav className="space-y-1" aria-label="Navigasi utama desktop">{([...tabs, { to: "/journal", label: "Jurnal Umum", icon: BookOpen, exact: false }, { to: "/accounts", label: "Rekening", icon: ArrowLeftRight, exact: false }, { to: "/settings", label: "Pengaturan", icon: MenuIcon, exact: false }] as const).map((tab) => <Link key={tab.to} to={tab.to} aria-current={(pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "page" : undefined} className={cn("flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium", (pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "bg-primary text-white" : "hover:bg-secondary")}><tab.icon className="size-4" aria-hidden="true" />{tab.label}</Link>)}</nav></aside>
+  return <aside className="fixed bottom-5 top-[70px] z-20 hidden w-[212px] rounded-2xl border bg-white p-3 lg:block" style={{ left: "max(20px, calc((100vw - 1200px) / 2 + 20px))" }}><p className="px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ruang kerja</p><nav className="space-y-1" aria-label="Navigasi utama desktop">{([...tabs, { to: "/journal", label: "Jurnal Umum", icon: BookOpen, exact: false }, { to: "/accounts", label: "Rekening", icon: ArrowLeftRight, exact: false }, { to: "/settings", label: "Pengaturan", icon: MenuIcon, exact: false }] as const).map((tab) => <Link key={tab.to} to={tab.to} aria-current={(pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "page" : undefined} className={cn("flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium", (pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "bg-primary text-white" : "hover:bg-secondary")}><tab.icon className="size-4" aria-hidden="true" />{tab.label}</Link>)}</nav></aside>
 }

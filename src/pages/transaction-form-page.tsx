@@ -1,3 +1,4 @@
+import { AutocompleteField } from "@/components/ui/autocomplete-field"
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate, useParams } from "@tanstack/react-router"
@@ -106,8 +107,6 @@ export function TransactionFormPage() {
   const [attachmentError, setAttachmentError] = useState<string | null>(null)
   const uploadInputRef = useRef<HTMLInputElement | null>(null)
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
-  const [paymentMethodListId] = useState(() => `payment-methods-${crypto.randomUUID()}`)
-  const [supplierCustomerListId] = useState(() => `supplier-customer-${crypto.randomUUID()}`)
   const draftKey = scopedStorageKey(`jornal.transaction-draft.${transactionId ?? (supplierInvoiceIdFromUrl ? `supplier-${supplierInvoiceIdFromUrl}` : "new")}.v1`)
   const draftRestoredRef = useRef(false)
 
@@ -404,13 +403,13 @@ export function TransactionFormPage() {
 
   const categoryOptions = categoriesForKind(direction === "MONEY_IN" ? "income" : "expense")
   const paymentMethodOptions = useMemo(() => {
-    const values = [paymentMethod, ...transactions.map((transaction) => paymentMethodLabel(transaction.paymentMethod))]
+    const values = transactions.map((transaction) => paymentMethodLabel(transaction.paymentMethod))
     return [...new Set(values.map((value) => value.trim()).filter(Boolean))]
-  }, [paymentMethod, transactions])
+  }, [transactions])
   const supplierCustomerOptions = useMemo(() => {
-    const values = [supplierCustomer, ...transactions.map((transaction) => transaction.supplierCustomer)]
+    const values = transactions.map((transaction) => transaction.supplierCustomer)
     return [...new Set(values.map((value) => value.trim()).filter(Boolean))]
-  }, [supplierCustomer, transactions])
+  }, [transactions])
 
   return (
     <div className="entry-page pb-32 lg:pb-8">
@@ -633,33 +632,23 @@ export function TransactionFormPage() {
                 options={selectableAccounts.map((account) => ({ value: account.id, label: accountOptionLabel(account) }))}
                 error={showErrors ? supplierAccountError : undefined}
               />
-              <TextField
+              <AutocompleteField
                 label="Metode pembayaran"
                 icon={CreditCard}
                 value={paymentMethod}
                 onChange={setPaymentMethod}
                 placeholder="Transfer, QRIS, tunai…"
-                list={paymentMethodListId}
+                options={paymentMethodOptions}
               />
-              <datalist id={paymentMethodListId}>
-                {paymentMethodOptions.map((value) => (
-                  <option key={value} value={value} />
-                ))}
-              </datalist>
-              <TextField
+              <AutocompleteField
+                options={supplierCustomerOptions}
                 label={supplierInvoiceIdFromUrl ? "Nama supplier (opsional)" : "Supplier / Customer"}
                 icon={User}
                 value={supplierCustomer}
                 onChange={setSupplierCustomer}
                 placeholder={isReceivableCreation ? "Nama orang yang meminjam" : supplierInvoiceIdFromUrl ? "Nama supplier" : "Nama supplier atau pelanggan"}
-                list={supplierCustomerListId}
               />
               {showErrors && debtorError && <p className="field-error">{debtorError}</p>}
-              <datalist id={supplierCustomerListId}>
-                {supplierCustomerOptions.map((value) => (
-                  <option key={value} value={value} />
-                ))}
-              </datalist>
               <TextField label="Tag" icon={Tag} value={tags} onChange={setTags} placeholder="project-alpha, penting" hint="Pisahkan dengan koma" />
               <Suspense fallback={<div className="field-shell text-sm text-muted-foreground">Memuat editor…</div>}>
                 <RichTextField label="Catatan" value={notes} onChange={setNotes} placeholder="Catatan tambahan…" minHeight={80} />

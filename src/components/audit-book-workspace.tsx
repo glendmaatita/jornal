@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { AuditReadOnlyNotice } from "./book-switcher"
+import { AuditReadOnlyNotice } from "./audit-read-only-notice"
 import { PageLoading } from "./loading-screen"
 import { PeriodSelector } from "./period-selector"
 import { TransactionItem } from "./transaction-item"

@@ -211,6 +211,7 @@ export function SettingsPage() {
             Company arsip hanya dapat dilihat dan diekspor.
           </p>
         </div>
+        <AuditModeSetting />
         <Card>
           <CardContent className="space-y-3 p-5">
             <Link
@@ -349,9 +350,9 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Bagian Pengaturan">{[{ key: "profile", label: "Profil" }, { key: "finance", label: "Keuangan" }, { key: "automation", label: "Otomatisasi" }, { key: "data", label: "Data" }].map((item) => <button key={item.key} type="button" aria-pressed={section === item.key} onClick={() => setSection(item.key)} className={`min-h-10 rounded-full border px-4 py-2 text-sm font-semibold ${section === item.key ? "bg-primary text-white" : "bg-white"}`}>{item.label}</button>)}</nav>
-      {section === "finance" && <AuditModeSetting />}
-      {auditMode && <p className="rounded-xl bg-secondary p-3 text-sm">Pengaturan keuangan audit hanya untuk dilihat. Gunakan pilihan Buku di atas untuk beralih ke aktual sebelum mengubah data.</p>}
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Bagian Pengaturan">{[{ key: "profile", label: "Dasar" }, { key: "finance", label: "Keuangan" }, { key: "automation", label: "Otomatisasi" }, { key: "data", label: "Data" }].map((item) => <button key={item.key} type="button" aria-pressed={section === item.key} onClick={() => setSection(item.key)} className={`min-h-10 rounded-full border px-4 py-2 text-sm font-semibold ${section === item.key ? "bg-primary text-white" : "bg-white"}`}>{item.label}</button>)}</nav>
+      {section === "profile" && <AuditModeSetting />}
+      {auditMode && <p className="rounded-xl bg-secondary p-3 text-sm">Pengaturan keuangan audit hanya untuk dilihat. Nonaktifkan Pembukuan audit pada bagian Dasar untuk mengubah data.</p>}
       <fieldset disabled={auditMode} className="space-y-4">
       <div hidden={section !== "profile"} className="space-y-4">
       {/* Business / tax profile (§41) */}

@@ -1,6 +1,6 @@
 import { PageLoading } from "@/components/loading-screen"
 import { useAuditBookView } from "@/lib/audit-book-view"
-import { AuditReadOnlyNotice } from "@/components/book-switcher"
+import { AuditReadOnlyNotice } from "@/components/audit-read-only-notice"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { ArrowLeft, Copy, Pencil, Trash2 } from "lucide-react"
