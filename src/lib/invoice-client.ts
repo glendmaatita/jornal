@@ -222,6 +222,7 @@ export function updateInvoiceUnit(
 }
 
 export interface InvoiceDraftInput {
+  auditIncluded?: boolean;
   customerId: string;
   issueDate: string;
   dueDate: string;

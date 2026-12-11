@@ -5,6 +5,8 @@ import { runInNewContext } from "node:vm"
 const sandbox = { module: { exports: {} }, ApiError: class extends Error { constructor(_status: number, message: string) { super(message) } } }
 runInNewContext(readFileSync(new URL("../pb_hooks/invoice_helpers.js", import.meta.url), "utf8"), sandbox)
 const helpers = sandbox.module.exports as {
+  invoiceInput: (body: unknown) => { auditIncluded: boolean }
+  invoiceDraftData: (input: unknown) => { audit_included: boolean }
   proportionalAmount: (a: number, b: number, divisor: number) => number
   calculateInvoice: (body: unknown) => { grandTotal: number }
 }
@@ -40,4 +42,22 @@ describe("invoice numeric accuracy", () => {
       for (const value of [null, false, NaN, ""]) expect(() => helpers.calculateInvoice({ ...body, [field]: value })).toThrow("tidak valid")
     }
   })
+})
+
+test("invoice audit selection defaults off and persists an explicit boolean", () => {
+  const body = {
+    customerId: "customer",
+    issueDate: "2026-12-11",
+    dueDate: "2026-12-12",
+    items: [{ id: "item", description: "Produk", quantityScaled: 1000, unitLabel: "pcs", unitPrice: 10000, sortOrder: 0 }],
+  }
+  expect(helpers.invoiceInput(body).auditIncluded).toBe(false)
+  for (const auditIncluded of [true, false]) {
+    const input = helpers.invoiceInput({ ...body, auditIncluded })
+    expect(input.auditIncluded).toBe(auditIncluded)
+    expect(helpers.invoiceDraftData(input).audit_included).toBe(auditIncluded)
+  }
+  for (const auditIncluded of ["true", 1, null]) {
+    expect(() => helpers.invoiceInput({ ...body, auditIncluded })).toThrow("Penanda audit tidak valid")
+  }
 })

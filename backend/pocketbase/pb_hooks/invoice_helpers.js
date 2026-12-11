@@ -132,7 +132,7 @@ function invoiceResponse(record) {
     status: record.getString("status"), sequence: record.getInt("sequence") || null, invoiceNumber: record.getString("invoice_number") || null,
     issueDate: record.getString("issue_date"), dueDate: record.getString("due_date"), timezone: record.getString("timezone"),
     customerSnapshot: json(record, "customer_snapshot", null), senderSnapshot: json(record, "sender_snapshot", null), paymentInstructionsSnapshot: json(record, "payment_instructions_snapshot", null),
-    items: json(record, "items", []), shippingMethod: record.getString("shipping_method") || null, subtotal: record.getInt("subtotal"), discountAmount: record.getInt("discount_amount"),
+    auditIncluded: record.getBool("audit_included"), items: json(record, "items", []), shippingMethod: record.getString("shipping_method") || null, subtotal: record.getInt("subtotal"), discountAmount: record.getInt("discount_amount"),
     shippingAmount: record.getInt("shipping_amount"), taxRateBps: record.getInt("tax_rate_bps"), taxAmount: record.getInt("tax_amount"), grandTotal: record.getInt("grand_total"), paidAmount: record.getInt("paid_amount"), remainingAmount: Math.max(0, record.getInt("grand_total") - record.getInt("paid_amount")), overpaidAmount: Math.max(0, record.getInt("paid_amount") - record.getInt("grand_total")),
     currency: record.getString("currency"), paidAt: record.getString("paid_at") || null, voidReason: record.getString("void_reason") || null, replacedInvoiceId: record.getString("replaced_invoice_id") || null,
     revision: record.getInt("revision"), createdAt: record.getString("created"), updatedAt: record.getString("updated"),
@@ -277,14 +277,15 @@ function calculateInvoice(body) {
   return { items, subtotal, discountAmount, shippingAmount, taxRateBps, taxAmount, grandTotal }
 }
 function invoiceInput(body) {
+  if (body.auditIncluded !== undefined && typeof body.auditIncluded !== "boolean") throw new ApiError(400, "Penanda audit tidak valid")
   const issueDate = isoDate(body.issueDate, "Tanggal invoice")
   const dueDate = isoDate(body.dueDate, "Tanggal jatuh tempo")
   if (dueDate < issueDate) throw new ApiError(400, "Tanggal jatuh tempo tidak boleh sebelum tanggal invoice")
   const calculation = calculateInvoice(body)
-  return { customerId: String(body.customerId || ""), issueDate, dueDate, timezone: requireText(body.timezone || "Asia/Jakarta", "Timezone", 60, true), shippingMethod: requireText(body.shippingMethod, "Metode pengiriman", 255, false), ...calculation }
+  return { auditIncluded: body.auditIncluded === true, customerId: String(body.customerId || ""), issueDate, dueDate, timezone: requireText(body.timezone || "Asia/Jakarta", "Timezone", 60, true), shippingMethod: requireText(body.shippingMethod, "Metode pengiriman", 255, false), ...calculation }
 }
 function invoiceDraftData(input) {
-  return { customer_id: input.customerId, issue_date: input.issueDate, due_date: input.dueDate, timezone: input.timezone, items: input.items, shipping_method: input.shippingMethod, subtotal: input.subtotal, discount_amount: input.discountAmount, shipping_amount: input.shippingAmount, tax_rate_bps: input.taxRateBps, tax_amount: input.taxAmount, grand_total: input.grandTotal, currency: "IDR" }
+  return { audit_included: input.auditIncluded, customer_id: input.customerId, issue_date: input.issueDate, due_date: input.dueDate, timezone: input.timezone, items: input.items, shipping_method: input.shippingMethod, subtotal: input.subtotal, discount_amount: input.discountAmount, shipping_amount: input.shippingAmount, tax_rate_bps: input.taxRateBps, tax_amount: input.taxAmount, grand_total: input.grandTotal, currency: "IDR" }
 }
 function findCommand(tx, tenantId, companyId, epoch, key) {
   const actorId = invoiceRequestActor && invoiceRequestActor.tenantId === tenantId ? invoiceRequestActor.actorId : tenantId

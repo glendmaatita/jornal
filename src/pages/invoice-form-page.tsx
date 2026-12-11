@@ -79,6 +79,7 @@ function initialDraft(
     shippingAmount: 0,
     taxRateBps: 0,
     shippingMethod: "",
+    auditIncluded: false,
   };
   if (invoiceId) return { form: fallback, restored: false };
   try {
@@ -178,6 +179,7 @@ export function InvoiceFormPage({
         if (detail) {
           setInvoice(detail.invoice);
           setForm({
+            auditIncluded: detail.invoice.auditIncluded === true,
             customerId: detail.invoice.customerId,
             issueDate: detail.invoice.issueDate,
             dueDate: detail.invoice.dueDate,
@@ -562,6 +564,10 @@ export function InvoiceFormPage({
           </div>
         </CardContent>
       </Card>
+      <label className="flex items-start gap-3 rounded-xl border bg-secondary/40 p-3 text-sm">
+        <input type="checkbox" checked={form.auditIncluded === true} disabled={!editable || busy} onChange={(event) => updateForm((current) => ({ ...current, auditIncluded: event.target.checked }))} className="mt-1 size-4" />
+        <span><strong className="block">Masukkan ke pembukuan audit</strong><span className="text-xs text-muted-foreground">Pembayaran invoice ini ikut dihitung saat pembukuan audit aktif. Jika tidak dicentang, pembayaran hanya masuk pembukuan aktual.</span></span>
+      </label>
       {editable ? revising ? (
         <Button
           className="w-full"

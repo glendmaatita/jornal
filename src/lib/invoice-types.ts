@@ -115,6 +115,7 @@ export interface Invoice {
   senderSnapshot: Record<string, unknown> | null
   paymentInstructionsSnapshot: InvoicePaymentInstruction[] | null
   items: InvoiceItem[]
+  auditIncluded?: boolean
   shippingMethod: string | null
   subtotal: number
   discountAmount: number
