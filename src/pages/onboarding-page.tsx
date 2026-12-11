@@ -214,7 +214,7 @@ export function OnboardingPage() {
                 type="button"
                 onClick={() => setTaxScheme(scheme.value)}
                 className={cn(
-                  "w-full rounded-xl border p-4 text-left transition-colors",
+                  "w-full rounded-[10px] border p-4 text-left transition-colors",
                   selectedTaxScheme === scheme.value ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-accent",
                 )}
               >
@@ -226,7 +226,7 @@ export function OnboardingPage() {
               </button>
             ))}
           </div>
-          <label className="mt-5 flex items-start gap-3 rounded-xl border border-border bg-card p-4">
+          <label className="mt-5 flex items-start gap-3 rounded-[10px] border border-border bg-card p-4">
             <input
               type="checkbox"
               checked={pkpStatus}
@@ -259,7 +259,7 @@ export function OnboardingPage() {
             Saldo awal adalah titik awal — <strong>tidak dihitung sebagai omzet</strong>.
           </p>
 
-          <label className="mt-6 flex items-start gap-3 rounded-xl border border-border bg-card p-4">
+          <label className="mt-6 flex items-start gap-3 rounded-[10px] border border-border bg-card p-4">
             <input
               type="checkbox"
               checked={useAccountTracking}

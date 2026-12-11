@@ -53,11 +53,11 @@ export function PwaStatus() {
 
   return (
     <aside
-      className="pointer-events-none fixed inset-x-3 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-lg flex-col gap-3 overflow-hidden rounded-2xl border border-white/10 bg-primary px-4 py-3 text-primary-foreground shadow-2xl sm:inset-x-4"
+      className="pointer-events-none fixed inset-x-0 top-[calc(50px+env(safe-area-inset-top))] z-30 mx-auto flex w-full max-w-[600px] flex-col gap-2 overflow-hidden border-b border-white/20 bg-[#60a2d5] px-4 py-3 text-white shadow-[0_8px_24px_rgb(27_29_77/0.16)]"
       aria-live="polite"
     >
       <div className="flex min-w-0 items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15">
           {needRefresh || clientUpdateRequired ? <RefreshCw /> : <Download />}
         </span>
         <p className="min-w-0 flex-1 break-words text-sm leading-snug">
@@ -72,7 +72,7 @@ export function PwaStatus() {
         <Button
           size="icon"
           variant="ghost"
-          className="pointer-events-auto -mr-2 -mt-1 size-10 shrink-0 hover:bg-white/10"
+          className="pointer-events-auto -mr-2 -mt-1 size-10 shrink-0 text-white hover:bg-white/10"
           onClick={() => { setDismissed(true); setNeedRefresh(false) }}
           aria-label="Tutup pemberitahuan"
         >

@@ -157,7 +157,7 @@ export function InsightsPage() {
             Insight Otomatis
           </h2>
           {!insights.sufficientData ? (
-            <p className="mt-3 rounded-xl bg-secondary/60 p-3 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-3 rounded-[10px] bg-secondary/60 p-3 text-sm leading-relaxed text-muted-foreground">
               Butuh transaksi pada 3 bulan yang sudah selesai, termasuk 2 bulan terakhir, sebelum insight otomatis ditampilkan.
             </p>
           ) : insights.insights.length === 0 ? (
@@ -167,7 +167,7 @@ export function InsightsPage() {
               {insights.insights.map((insight) => (
                 <li
                   key={insight.id}
-                  className={`flex items-start gap-2 rounded-xl p-3 text-sm leading-relaxed ${
+                  className={`flex items-start gap-2 rounded-[10px] p-3 text-sm leading-relaxed ${
                     insight.severity === "warning"
                       ? "bg-amber-50 text-amber-900"
                       : insight.severity === "positive"
@@ -188,7 +188,7 @@ export function InsightsPage() {
             </ul>
           )}
         </CardContent>
-      </Card>) : <p className="rounded-xl bg-secondary/60 p-3 text-sm text-muted-foreground">Insight otomatis tersedia setelah ada transaksi pada tiga bulan selesai, termasuk dua bulan terakhir.</p>}
+      </Card>) : <p className="rounded-[10px] bg-secondary/60 p-3 text-sm text-muted-foreground">Insight otomatis tersedia setelah ada transaksi pada tiga bulan selesai, termasuk dua bulan terakhir.</p>}
       <div>
         <h2 className="text-sm font-semibold">Tren 6 bulan terakhir</h2>
         <p className="text-xs text-muted-foreground">Grafik selalu menampilkan 6 bulan terakhir. Bulan berjalan berisi data sementara.</p>
@@ -307,7 +307,7 @@ function RecurringAutomationCard() {
           <div className="mt-3 space-y-2">
             <p className="text-xs text-muted-foreground">Sistem mendeteksi pola berulang — aktifkan otomatisasi jika ingin:</p>
             {candidates.map((candidate) => (
-              <div key={candidate.description} className="flex items-center gap-2 rounded-xl bg-secondary/40 p-3">
+              <div key={candidate.description} className="flex items-center gap-2 rounded-[10px] bg-secondary/40 p-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{candidate.description}</p>
                   <p className="text-xs text-muted-foreground">
@@ -372,7 +372,7 @@ function RecurringAutomationCard() {
           </div>
         ) : (
           candidates.length === 0 && (
-            <p className="mt-3 rounded-xl bg-secondary/60 p-3 text-xs text-muted-foreground">
+            <p className="mt-3 rounded-[10px] bg-secondary/60 p-3 text-xs text-muted-foreground">
               Belum ada pola berulang. Setelah Anda mencatat transaksi yang sama beberapa bulan berturut-turut, pola akan
               muncul di sini.
             </p>

@@ -47,7 +47,7 @@ function NotFoundPage() {
       <div className="max-w-sm">
         <h1 className="text-2xl tracking-tight">Halaman tidak ditemukan</h1>
         <p className="mt-2 text-sm text-[var(--body-text)]">Tautan ini sudah berubah atau belum tersedia.</p>
-        <a href="/" className="mt-5 inline-flex rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Ke beranda</a>
+        <a href="/" className="mt-5 inline-flex rounded-[10px] teofin-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)]">Ke beranda</a>
       </div>
     </main>
   )
@@ -59,7 +59,7 @@ function BackendUnavailablePage() {
       <div className="max-w-sm">
         <h1 className="text-2xl tracking-tight">Data belum bisa dimuat</h1>
         <p className="mt-2 text-sm text-[var(--body-text)]">Periksa koneksi ke server, lalu coba lagi. Data di perangkat tetap aman.</p>
-        <button type="button" className="mt-5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground" onClick={() => window.location.reload()}>
+        <button type="button" className="mt-5 rounded-[10px] teofin-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)]" onClick={() => window.location.reload()}>
           Coba lagi
         </button>
       </div>

@@ -216,7 +216,7 @@ export function SettingsPage() {
           <CardContent className="space-y-3 p-5">
             <Link
               to="/companies"
-              className="flex items-center gap-2.5 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
+              className="flex items-center gap-2.5 rounded-[10px] bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
             >
               <Building2 className="size-4" aria-hidden="true" />
               <span className="flex-1">Kelola atau pulihkan company</span>
@@ -350,9 +350,9 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Bagian Pengaturan">{[{ key: "profile", label: "Dasar" }, { key: "finance", label: "Keuangan" }, { key: "automation", label: "Otomatisasi" }, { key: "data", label: "Data" }].map((item) => <button key={item.key} type="button" aria-pressed={section === item.key} onClick={() => setSection(item.key)} className={`min-h-10 rounded-full border px-4 py-2 text-sm font-semibold ${section === item.key ? "bg-primary text-white" : "bg-white"}`}>{item.label}</button>)}</nav>
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Bagian Pengaturan">{[{ key: "profile", label: "Dasar" }, { key: "finance", label: "Keuangan" }, { key: "automation", label: "Otomatisasi" }, { key: "data", label: "Data" }].map((item) => <button key={item.key} type="button" aria-pressed={section === item.key} onClick={() => setSection(item.key)} className={`min-h-10 rounded-[10px] border border-transparent px-4 py-2 text-sm font-semibold ${section === item.key ? "teofin-gradient text-white" : "bg-white"}`}>{item.label}</button>)}</nav>
       {section === "profile" && <AuditModeSetting />}
-      {auditMode && <p className="rounded-xl bg-secondary p-3 text-sm">Pengaturan keuangan audit hanya untuk dilihat. Nonaktifkan Pembukuan audit pada bagian Dasar untuk mengubah data.</p>}
+      {auditMode && <p className="rounded-[10px] bg-secondary p-3 text-sm">Pengaturan keuangan audit hanya untuk dilihat. Nonaktifkan Pembukuan audit pada bagian Dasar untuk mengubah data.</p>}
       <fieldset disabled={auditMode} className="space-y-4">
       <div hidden={section !== "profile"} className="space-y-4">
       {/* Business / tax profile (§41) */}
@@ -367,7 +367,7 @@ export function SettingsPage() {
           </h2>
           <Link
             to="/companies"
-            className="flex items-center gap-2.5 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
+            className="flex items-center gap-2.5 rounded-[10px] bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
           >
             <Building2 className="size-4" aria-hidden="true" />
             <span className="flex-1">Kelola dan tambah company</span>
@@ -375,7 +375,7 @@ export function SettingsPage() {
           </Link>
           <Link
             to="/settings/invoice"
-            className="flex items-center gap-2.5 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
+            className="flex items-center gap-2.5 rounded-[10px] bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
           >
             <FileCog className="size-4" aria-hidden="true" />
             <span className="flex-1">Pengaturan Invoice</span>
@@ -384,7 +384,7 @@ export function SettingsPage() {
           {company && <Link
             to="/companies/$companyId/team"
             params={{ companyId: company.id }}
-            className="flex items-center gap-2.5 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
+            className="flex items-center gap-2.5 rounded-[10px] bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
           >
             <Users className="size-4" aria-hidden="true" />
             <span className="flex-1">Tim & undangan</span>
@@ -392,7 +392,7 @@ export function SettingsPage() {
           </Link>}
           <Link
             to="/sync"
-            className="flex items-center gap-2.5 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
+            className="flex items-center gap-2.5 rounded-[10px] bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
           >
             <RefreshCw className="size-4" aria-hidden="true" />
             <span className="flex-1">Status sync & pemulihan konflik</span>
@@ -400,7 +400,7 @@ export function SettingsPage() {
           </Link>
           <Link
             to="/templates"
-            className="flex items-center gap-2.5 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
+            className="flex items-center gap-2.5 rounded-[10px] bg-secondary/60 px-3 py-2.5 text-sm font-semibold text-[var(--link)]"
           >
             <LayoutTemplate className="size-4" aria-hidden="true" />
             <span className="flex-1">Template transaksi</span>
@@ -451,7 +451,7 @@ export function SettingsPage() {
               onChange={(value) => setFiscalYearDraft(value)}
             />
           </div>
-          <label className="flex items-center justify-between gap-3 rounded-xl bg-secondary/50 p-3">
+          <label className="flex items-center justify-between gap-3 rounded-[10px] bg-secondary/50 p-3">
             <span>
               <span className="block text-sm font-medium">Status PKP</span>
               <span className="text-xs text-muted-foreground">
@@ -488,7 +488,7 @@ export function SettingsPage() {
             ).map(([key, label]) => (
               <label
                 key={key}
-                className="flex items-center gap-2 rounded-xl bg-secondary/50 p-3"
+                className="flex items-center gap-2 rounded-[10px] bg-secondary/50 p-3"
               >
                 <input
                   type="checkbox"
@@ -503,7 +503,7 @@ export function SettingsPage() {
                 {label}
               </label>
             ))}
-            <label className="flex items-center gap-2 rounded-xl bg-secondary/50 p-3">
+            <label className="flex items-center gap-2 rounded-[10px] bg-secondary/50 p-3">
               <input
                 type="checkbox"
                 checked={pushPreferences.hideAmounts}
@@ -585,7 +585,7 @@ export function SettingsPage() {
             />
             Akun & Saldo Awal
           </h2>
-          <label className="flex items-center justify-between gap-3 rounded-xl bg-secondary/50 p-3">
+          <label className="flex items-center justify-between gap-3 rounded-[10px] bg-secondary/50 p-3">
             <span>
               <span className="block text-sm font-medium">
                 Lacak lokasi uang
@@ -781,7 +781,7 @@ export function SettingsPage() {
           </p>
 
           <div className="grid grid-cols-1 gap-2 text-center sm:grid-cols-3">
-            <div className="rounded-xl bg-secondary/60 p-2.5">
+            <div className="rounded-[10px] bg-secondary/60 p-2.5">
               <p className="text-[10px] text-muted-foreground">
                 Otomatis diterima
               </p>
@@ -799,7 +799,7 @@ export function SettingsPage() {
                 %
               </p>
             </div>
-            <div className="rounded-xl bg-secondary/60 p-2.5">
+            <div className="rounded-[10px] bg-secondary/60 p-2.5">
               <p className="text-[10px] text-muted-foreground">Butuh review</p>
               <p className="text-sm font-semibold tabular-nums">
                 {
@@ -810,7 +810,7 @@ export function SettingsPage() {
                 }
               </p>
             </div>
-            <div className="rounded-xl bg-secondary/60 p-2.5">
+            <div className="rounded-[10px] bg-secondary/60 p-2.5">
               <p className="text-[10px] text-muted-foreground">
                 Pola dipelajari
               </p>
@@ -871,7 +871,7 @@ export function SettingsPage() {
               </button>
             </>
           ) : (
-            <p className="rounded-xl bg-secondary/60 p-3 text-xs text-muted-foreground">
+            <p className="rounded-[10px] bg-secondary/60 p-3 text-xs text-muted-foreground">
               Belum ada pola. Koreksi klasifikasi saat menyimpan transaksi dan
               pola akan muncul di sini.
             </p>
@@ -952,7 +952,7 @@ export function SettingsPage() {
                     ),
                   );
             })()}
-            className="w-full rounded-xl border border-destructive/40 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10"
+            className="w-full rounded-[10px] border border-destructive/40 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10"
           >
             Reset data company ini
           </button>
@@ -960,7 +960,7 @@ export function SettingsPage() {
       </Card>
       </div>
       </fieldset>
-      {!auditMode && (hasChanges || saveComplete || dataMessage) && <div className="sticky bottom-20 z-30 lg:bottom-4 rounded-2xl border bg-white p-3 shadow-lg">
+      {!auditMode && (hasChanges || saveComplete || dataMessage) && <div className="sticky bottom-20 z-30 lg:bottom-4 rounded-[10px] border bg-white p-3 shadow-lg">
       <p className="mb-2 text-xs text-muted-foreground">Perubahan formulir disimpan dengan tombol ini. Pilihan pembukuan langsung berlaku.</p>
 
         {dataMessage && (

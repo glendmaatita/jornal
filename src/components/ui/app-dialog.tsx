@@ -127,10 +127,10 @@ export function DialogProvider({ children }: { children: ReactNode }) {
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
-            className="relative w-full max-w-md rounded-2xl border border-white/70 bg-white p-5 shadow-[0_24px_80px_rgb(15_23_42/0.3)] sm:p-6"
+            className="relative w-full max-w-md rounded-[10px] border border-white/70 bg-white p-5 shadow-[0_24px_80px_rgb(15_23_42/0.3)] sm:p-6"
           >
             <div className="flex items-start gap-3">
-              <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tone === "destructive" ? "bg-red-50 text-destructive" : "bg-[#f1f5fd] text-[#16579d]")}>
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-[10px]", tone === "destructive" ? "bg-red-50 text-destructive" : "bg-[var(--soft-blue)] text-[var(--brand-blue)]")}>
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
@@ -149,7 +149,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
                   onKeyDown={(event) => { if (event.key === "Enter" && isPromptValid) { event.preventDefault(); completeCurrent() } }}
                   placeholder={request.placeholder}
                   autoComplete="off"
-                  className="h-11 w-full rounded-[10px] border border-border bg-white px-3 text-sm outline-none transition focus:border-[#16579d] focus:ring-2 focus:ring-[#16579d]/15"
+                  className="h-11 w-full rounded-[10px] border border-border bg-white px-3 text-sm outline-none transition focus:border-[var(--brand-blue)] focus:ring-2 focus:ring-[var(--brand-blue)]/15"
                 />
                 {request.requiredValue !== undefined && (
                   <span className="mt-1.5 block text-xs text-muted-foreground">Ketik persis: <strong className="text-foreground">{request.requiredValue}</strong></span>

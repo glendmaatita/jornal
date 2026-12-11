@@ -23,7 +23,7 @@ export function PeriodSelector({ preset, custom, onChange, onCustomChange }: Per
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-3 gap-2">
-        {PRESETS.filter((option) => ["week", "month", "custom"].includes(option.value)).map((option) => <button key={option.value} type="button" aria-pressed={preset === option.value} onClick={() => onChange(option.value)} className={cn("min-h-11 rounded-xl border px-2 py-2 text-sm font-semibold leading-tight", preset === option.value ? "border-primary bg-primary text-white" : "bg-white")}>{option.label}</button>)}
+        {PRESETS.filter((option) => ["week", "month", "custom"].includes(option.value)).map((option) => <button key={option.value} type="button" aria-pressed={preset === option.value} onClick={() => onChange(option.value)} className={cn("min-h-11 rounded-[10px] border px-2 py-2 text-sm font-semibold leading-tight", preset === option.value ? "teofin-gradient border-transparent text-white" : "border-transparent bg-white")}>{option.label}</button>)}
       </div>
       <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>Periode lain</span>

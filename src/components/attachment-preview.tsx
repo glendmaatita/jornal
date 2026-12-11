@@ -39,7 +39,7 @@ export function AttachmentPreview({ name, url, mimeType }: AttachmentPreviewProp
   if (!type) return null
 
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-border bg-white">
+    <div className="mt-3 overflow-hidden rounded-[10px] border border-border bg-white">
       {type === "image" ? (
         <img src={url} alt={`Pratinjau ${name}`} className="max-h-[60vh] w-full object-contain" />
       ) : (

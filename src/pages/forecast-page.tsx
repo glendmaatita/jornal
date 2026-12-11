@@ -75,9 +75,9 @@ export function ForecastPage() {
               type="button"
               onClick={() => setHorizonDays(horizon.days)}
               className={cn(
-                "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-[10px] border px-2.5 py-1 text-xs font-medium transition-colors",
                 horizonDays === horizon.days
-                  ? "border-primary bg-primary text-primary-foreground"
+                  ? "teofin-gradient border-transparent text-white"
                   : "border-border bg-card text-muted-foreground",
               )}
             >
@@ -117,7 +117,7 @@ export function ForecastPage() {
 
           {/* Expected flows (explainability, §49 spirit) */}
           {baseline.flows.length > 0 && (
-            <div className="mt-4 divide-y divide-border/40 rounded-xl bg-secondary/40 p-3">
+            <div className="mt-4 divide-y divide-border/40 rounded-[10px] bg-secondary/40 p-3">
               <p className="pb-2 text-xs font-semibold text-muted-foreground">Asumsi arus kas</p>
               {baseline.flows.map((flow) => (
                 <div key={flow.id} className="flex items-center justify-between gap-2 py-1.5 text-xs">
@@ -133,7 +133,7 @@ export function ForecastPage() {
             </div>
           )}
 
-          <ul className="mt-4 list-inside list-disc space-y-1 rounded-xl bg-secondary/60 p-3 text-[11px] leading-relaxed text-muted-foreground">
+          <ul className="mt-4 list-inside list-disc space-y-1 rounded-[10px] bg-secondary/60 p-3 text-[11px] leading-relaxed text-muted-foreground">
             {baseline.assumptions.map((assumption) => (
               <li key={assumption}>{assumption}</li>
             ))}
@@ -203,7 +203,7 @@ export function ForecastPage() {
           </div>
 
           {withScenario && (
-            <div className="mt-4 rounded-xl bg-primary/10 p-4">
+            <div className="mt-4 rounded-[10px] bg-primary/10 p-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium">Proyeksi dengan skenario</span>
                 <span className="font-semibold tabular-nums">~{formatRupiah(withScenario.projectedSafeToSpend)}</span>

@@ -14,7 +14,7 @@ export function AuditModeSetting() {
     <div className="flex items-center justify-between gap-4">
       <div><h2 className="text-lg font-semibold">Pembukuan audit</h2><p className="text-sm text-muted-foreground">{enabled ? "Aktif · hanya transaksi bertanda" : "Nonaktif · semua transaksi aktual"}</p></div>
       <button type="button" role="switch" aria-checked={enabled} aria-label="Aktifkan pembukuan audit" disabled={!settings}
-        className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors disabled:opacity-50 ${enabled ? "bg-primary" : "bg-secondary"}`}
+        className={`switch disabled:opacity-50 ${enabled ? "switch--on" : ""}`}
         onClick={() => {
           try {
             if (archived) {
@@ -28,7 +28,7 @@ export function AuditModeSetting() {
             void queryClient.invalidateQueries()
             setError("")
           } catch (cause) { setError(cause instanceof Error ? cause.message : "Gagal mengubah pembukuan") }
-        }}><span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-transform ${enabled ? "left-0.5 translate-x-6" : "left-0.5"}`} /></button>
+        }}><span className="switch__thumb" /></button>
     </div>
     {archived && <p className="text-xs text-muted-foreground">Pilihan tampilan untuk sesi ini. Data dan pengaturan company yang diarsipkan tetap hanya dapat dibaca.</p>}
     <p className="text-xs leading-relaxed text-muted-foreground">Saldo awal audit Rp0. Semua angka audit dihitung dari transaksi bertanda. Tandai transaksi dari detail transaksi pada pembukuan aktual. Cadangan dan invoice belum dibayar mulai dari nol.</p>

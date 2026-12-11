@@ -10,13 +10,13 @@ import { useTransactions } from "@/lib/queries"
 import { formatInvoiceNumber, formatRupiah } from "@/lib/format"
 import { searchDocuments } from "@/lib/document-client"
 
-const rowClass = "flex items-center gap-3 rounded-xl border bg-white p-3"
+const rowClass = "flex items-center gap-3 rounded-[10px] border bg-white p-3"
 
 /** Inner layout of a search hit; the caller supplies the typed router `Link`. */
 function ResultRow({ icon: Icon, kind, title, amount }: { icon: LucideIcon; kind: string; title: string; amount?: number }) {
   return (
     <>
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f1f5fd] text-[#16579d]"><Icon className="size-4" aria-hidden="true" /></span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[var(--soft-blue)] text-[var(--brand-blue)]"><Icon className="size-4" aria-hidden="true" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{kind}</span>
         <span className="block truncate text-sm font-medium">{title}</span>
@@ -52,7 +52,7 @@ export function SearchPage() {
       {(!auditMode ? invoices.data?.items : undefined)?.map((item) => <Link key={item.id} to="/invoices/$invoiceId" params={{ invoiceId: item.id }} className={rowClass}><ResultRow icon={FileText} kind="Invoice" title={formatInvoiceNumber(item.invoiceNumber, item.sequence, item.issueDate) || "Draft"} amount={item.grandTotal} /></Link>)}
       {(!auditMode ? documents.data?.items : undefined)?.map((item) => <Link key={item.document.id} to="/inbox/$documentId" params={{ documentId: item.document.id }} className={rowClass}><ResultRow icon={Paperclip} kind="Dokumen" title={item.summary.merchantName || item.summary.description || item.document.filename} /></Link>)}
       {settled && total === 0 && (
-        <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-[10px] border border-dashed p-8 text-center text-sm text-muted-foreground">
           <SearchX className="mx-auto mb-2 size-7" aria-hidden="true" />
           Tidak ada hasil untuk “{search}”.
         </div>

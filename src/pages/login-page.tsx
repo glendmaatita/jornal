@@ -52,11 +52,11 @@ export function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-[var(--background)] px-5">
+    <main className="grid min-h-dvh place-items-center bg-[var(--background)] px-5 py-10">
       <div className="w-full max-w-[360px] text-center">
-        <BrandMark className="mx-auto size-16" />
-        <h1 className="mt-4 text-xl font-bold tracking-tight">Jornal</h1>
-        <p className="mt-2 t13 text-[var(--body-text)]">
+        <BrandMark className="mx-auto size-20" />
+        <h1 className="type-h2 mt-5 text-[var(--main-dark)]">Selamat datang<br />di Jornal</h1>
+        <p className="t16 mt-3">
           Catat uang masuk &amp; keluar bisnis. Masuk untuk sinkron antar perangkat.
         </p>
 
@@ -64,25 +64,27 @@ export function LoginPage() {
           type="button"
           onClick={() => void handleGoogleLogin()}
           disabled={pending}
-          className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-[#e4e8ed] bg-white px-4 py-3 text-[15px] font-semibold text-[var(--body-text)] shadow-sm transition-colors hover:bg-[#f7f8fa] disabled:opacity-60"
+          className="teofin-gradient mt-8 flex h-[50px] w-full items-center justify-center gap-3 rounded-[10px] px-4 text-[15px] font-semibold text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)] transition-[filter] hover:brightness-[1.04] disabled:opacity-60"
         >
-          <GoogleIcon />
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white">
+            <GoogleIcon />
+          </span>
           {pending ? "Membuka Google…" : "Masuk dengan Google"}
         </button>
-        {error && <p className="mt-3 t13 text-red-600">{error}</p>}
+        {error && <p className="mt-3 t14 text-red-600">{error}</p>}
         {canInstall && (
           <button
             type="button"
             onClick={() => void install()}
-            className="mt-4 flex min-h-20 w-full items-center justify-center border-y border-[#c8d0d9] bg-[#f0f2f4] px-4 py-5 text-[23px] font-bold leading-none text-[#df1769] transition-colors hover:bg-[#e6eaed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#df1769]"
+            className="mt-3 flex h-[50px] w-full items-center justify-center rounded-[10px] border border-[var(--border)] bg-white px-4 text-[15px] font-semibold text-[var(--main-dark)] transition-colors hover:bg-[var(--soft-blue)]"
           >
             Pasang aplikasi
           </button>
         )}
         {isIos && !isInstalled && !canInstall && (
-          <details className="mt-4 rounded-xl border border-[#ced6e1] bg-[#f1f5fd] px-4 py-3 text-left text-sm text-[#1b1d4d]">
+          <details className="mt-3 rounded-[10px] border border-transparent bg-white px-4 py-3 text-left text-sm text-[var(--main-dark)] shadow-[0_1px_2px_rgb(27_29_77/0.04)]">
             <summary className="cursor-pointer font-semibold">Pasang Jornal di iPhone</summary>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--body-text)]">
+            <p className="mt-2 t12">
               Buka menu Bagikan di Safari, lalu pilih “Tambahkan ke Layar Utama”.
             </p>
           </details>

@@ -73,7 +73,7 @@ export function TaxPage() {
             <Row label="Pajak Terbayar" value={formatRupiah(overview.taxPaid)} />
             <Row label="Sisa Estimasi Pajak" value={canEstimate ? formatRupiah(overview.remainingEstimatedTax) : "Belum tersedia"} strong />
           </dl>
-          <div className="mt-4 rounded-xl bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
+          <div className="mt-4 rounded-[10px] bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
             <p className="flex items-start gap-1.5">
               <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               {overview.explanation}
@@ -91,7 +91,7 @@ export function TaxPage() {
               {alerts.map((alert) => (
                 <li
                   key={alert.id}
-                  className={`flex items-start gap-2 rounded-xl p-3 text-sm leading-relaxed ${
+                  className={`flex items-start gap-2 rounded-[10px] p-3 text-sm leading-relaxed ${
                     alert.level === "warning" ? "bg-red-50 text-red-900" : "bg-amber-50 text-amber-900"
                   }`}
                 >
@@ -109,7 +109,7 @@ export function TaxPage() {
             <h2 className="flex items-center gap-2 text-lg tracking-tight"><PiggyBank className="size-4 text-primary" aria-hidden="true" />Cadangan Pajak</h2>
           <p className="mt-1 text-xs text-muted-foreground">Rekomendasi dana pajak yang sebaiknya disisihkan.</p>
 
-          <div className="mt-4 rounded-xl bg-primary/10 p-4">
+          <div className="mt-4 rounded-[10px] bg-primary/10 p-4">
             <p className="text-xs text-muted-foreground">Saran cadangan pajak</p>
             <p className="mt-1 text-3xl font-medium tabular-nums text-primary">
               {canEstimate ? formatRupiah(overview.recommendedTaxReserve) : "Belum dapat dihitung"}
@@ -135,7 +135,7 @@ export function TaxPage() {
             </div>
           </div>
 
-          <p className="mt-4 rounded-xl bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-4 rounded-[10px] bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
             Reserve adalah <strong>alokasi virtual</strong>. Angka ini ikut dihitung saat Anda
             mencatat transaksi baru.
           </p>

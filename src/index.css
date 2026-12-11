@@ -1,7 +1,40 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* Mulish — the teofin UI face. Self-hosted, subset to Latin + punctuation. */
+@font-face {
+  font-family: "Mulish";
+  src: url("./assets/fonts/Mulish-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mulish";
+  src: url("./assets/fonts/Mulish-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mulish";
+  src: url("./assets/fonts/Mulish-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mulish";
+  src: url("./assets/fonts/Mulish-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 .privacy-mode .tabular-nums,.privacy-mode [data-private-amount]{filter:blur(7px);user-select:none}
-@import "tw-animate-css";
 
 @theme inline {
   --color-background: var(--background);
@@ -22,21 +55,36 @@
   --color-ring: var(--ring);
   --color-link: var(--link);
   --color-mint: var(--mint);
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --color-brand: var(--brand-blue);
+  --color-brand-light: var(--brand-blue-light);
+  --color-soft: var(--soft-blue);
+  --color-hairline: var(--hairline);
+  --font-sans: "Mulish", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
-/* ── Jornal palette ── */
+/* ── Jornal × teofin palette ── */
 :root {
   color-scheme: light;
   --white-color: #ffffff;
   --main-dark: #1b1d4d;
-  --link: #16579d;
-  --mint: #3eb290;
-  --body-text: #4c4c60;
-  --placeholder: #64748b;
-
   --background: #edf0f2;
   --foreground: #1b1d4d;
+  /* Teofin's pink accent, kept at the already-accessible deep tone. */
+  --link: #df1769;
+  --link-bright: #ff5887;
+  --mint: #3eb290;
+  --mint-strong: #1f8a6c;
+  --body-text: #4c4c60;
+  --placeholder: #ced6e1;
+  --hairline: #e4e8ed;
+  --brand-blue: #16579d;
+  --brand-blue-light: #97daff;
+  --soft-blue: #f1f5fd;
+  --pink-soft: #fff1f7;
+  --pink-deep: #8c1249;
+  --sky: #55acee;
+  --coral: #ff8a71;
+
   --card: #ffffff;
   --card-foreground: #1b1d4d;
   --primary: #1b1d4d;
@@ -55,6 +103,7 @@
   --header-height: 50px;
   --tab-bar-height: 68px;
   --screen-width: 600px;
+  --radius-card: 10px;
 }
 
 * {
@@ -62,6 +111,7 @@
 }
 
 html {
+  overflow-x: clip;
   background: var(--background);
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
@@ -74,8 +124,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size: 16px;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.6;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -101,18 +152,36 @@ body {
   }
 }
 
-/* HashiCorp-inspired editorial hierarchy: neutral system sans, compact
-   semibold headlines, and generous body copy for quick scanning. */
+/* Teofin hierarchy: Mulish, bold screen titles and lighter section headings. */
 h1,
 h2,
-h3,
-h4,
+h3 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+h4 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
 h5,
 h6 {
   font-family: var(--font-sans);
   font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.12;
+  line-height: 1.3;
+}
+
+/* Screen titles inside the app shell use teofin's h3 scale (28px). */
+.app-main h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 button,
@@ -138,10 +207,40 @@ button:disabled {
 }
 
 /* ── Typography scale (_typography.css) ── */
+.type-h1 { font-size: 44px; font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; }
+.type-h2 { font-size: 36px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.type-h3 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.type-h4 { font-size: 20px; font-weight: 500; line-height: 1.2; }
+.type-h5 { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.type-h6 { font-size: 14px; font-weight: 600; line-height: 1.3; }
+
+.t16 { font-size: 16px; line-height: 1.6; color: var(--body-text); }
+.t14 { font-size: 14px; line-height: 1.55; color: var(--body-text); }
 .t12 {
   font-size: 12px;
   line-height: 1.6;
   color: var(--body-text);
+}
+
+/* Teofin's primary action fill (buttons, FAB, selected tabs). */
+.teofin-gradient {
+  background-image: linear-gradient(91.28deg, #97daff 0%, #16579d 100%);
+}
+
+/* Route transition: enter from the right, like teofin's MotionWrapper. */
+.page-enter {
+  animation: jornal-page-enter 0.26s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes jornal-page-enter {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 /* ── Cards: teofin white, radius 10px ── */
@@ -160,19 +259,20 @@ button:disabled {
   align-items: center;
   gap: 10px;
   min-height: 50px;
-  padding: 8px 16px;
+  padding: 8px 20px;
   border-radius: 10px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid transparent;
   background-color: var(--white-color);
+  box-shadow: 0 1px 2px rgb(27 29 77 / 0.04);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .field-shell--with-value {
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 .field-shell--focus {
-  border-color: #16579d;
+  border-color: var(--brand-blue);
   box-shadow: 0 0 0 3px rgb(22 87 157 / 0.12);
 }
 
@@ -207,12 +307,12 @@ input[type="checkbox"] {
   -webkit-appearance: none;
   display: inline-grid;
   place-content: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
   margin: 0;
-  border: 1.5px solid var(--border);
-  border-radius: 6px;
+  border: 1px solid #868698;
+  border-radius: 4px;
   background-color: var(--white-color);
   vertical-align: middle;
   cursor: pointer;
@@ -230,8 +330,8 @@ input[type="checkbox"]::before {
 }
 
 input[type="checkbox"]:checked {
-  border-color: #16579d;
-  background-color: #16579d;
+  border-color: var(--brand-blue);
+  background-color: var(--brand-blue);
 }
 
 input[type="checkbox"]:checked::before {
@@ -250,7 +350,7 @@ input[type="checkbox"]:disabled {
 
 .field-label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--foreground);
   margin-bottom: 6px;
@@ -360,7 +460,7 @@ input[type="checkbox"]:disabled {
   top: calc(100% + 6px);
   left: 0;
   width: min(320px, calc(100vw - 48px));
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--white-color);
   box-shadow: 0 12px 32px rgb(27 29 77 / 0.16);
@@ -425,7 +525,7 @@ input[type="checkbox"]:disabled {
   flex-direction: column;
   overflow: hidden;
   overscroll-behavior: contain;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--white-color);
   box-shadow: 0 12px 32px rgb(27 29 77 / 0.16);
@@ -521,7 +621,7 @@ input[type="checkbox"]:disabled {
 /* ── Month picker (MonthField) ── */
 .month-popover {
   z-index: 60;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--white-color);
   box-shadow: 0 12px 32px rgb(27 29 77 / 0.16);
@@ -565,7 +665,7 @@ input[type="checkbox"]:disabled {
 
 /* ── Money accents ── */
 .money-in {
-  color: #14795e;
+  color: var(--mint-strong);
 }
 
 .bg-money-in {
@@ -595,3 +695,35 @@ input[type="checkbox"]:disabled {
   .entry-page { max-width: 760px; margin-inline: auto; }
 }
 [hidden] { display: none !important; }
+
+/* ── Teofin switcher ── */
+.switch {
+  position: relative;
+  display: flex;
+  width: 40px;
+  height: 24px;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 12px;
+  background-color: #ced6e1;
+  transition: background-color 0.15s ease;
+}
+
+.switch--on {
+  background-color: var(--mint);
+}
+
+.switch__thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: var(--white-color);
+  box-shadow: 0 1px 2px rgb(27 29 77 / 0.12);
+  transition: transform 0.15s ease;
+}
+
+.switch--on .switch__thumb {
+  transform: translateX(16px);
+}

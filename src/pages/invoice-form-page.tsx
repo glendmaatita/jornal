@@ -299,14 +299,14 @@ export function InvoiceFormPage({
   const editable = !invoice || invoice.status === "DRAFT" || revising;
   if (invoiceId && !invoice) {
     if (!error) return <PageLoading label="Memuat invoice…" />;
-    return <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>;
+    return <p className="rounded-[10px] bg-red-50 p-3 text-sm text-red-700">{error}</p>;
   }
   if (invoice && (invoice.paidAmount ?? 0) > 0) {
     const currentPaid = invoice.paidAmount ?? 0;
     const nextPaid = parseAmountInput(correctedPaidAmount);
     return <div className="space-y-4 pb-8">
       <header><h1 className="flex items-center gap-2 text-2xl"><FilePen className="size-5 text-primary" aria-hidden="true" />Koreksi total terbayar</h1><p className="text-sm text-muted-foreground">Sesuaikan jumlah yang sudah dibayar, termasuk bila pembayaran melebihi total invoice.</p></header>
-      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-[10px] bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <Card><CardContent className="grid gap-3 p-4">
         <p className="text-sm">Total invoice: <strong>{formatRupiah(invoice.grandTotal)}</strong></p>
         <p className="text-sm">Sudah dibayar: <strong>{formatRupiah(currentPaid)}</strong></p>
@@ -346,12 +346,12 @@ export function InvoiceFormPage({
         </p>
       </header>
       {error && (
-        <p className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+        <p className="flex items-start gap-2 rounded-[10px] bg-red-50 p-3 text-sm text-red-700">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
         </p>
       )}
-      {notice && <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800" role="status">{notice}</p>}
+      {notice && <p className="rounded-[10px] bg-blue-50 p-3 text-sm text-blue-800" role="status">{notice}</p>}
       <Card>
         <CardContent className="grid gap-4 p-4">
           <SelectField
@@ -564,7 +564,7 @@ export function InvoiceFormPage({
           </div>
         </CardContent>
       </Card>
-      <label className="flex items-start gap-3 rounded-xl border bg-secondary/40 p-3 text-sm">
+      <label className="flex items-start gap-3 rounded-[10px] border bg-secondary/40 p-3 text-sm">
         <input type="checkbox" checked={form.auditIncluded === true} disabled={!editable || busy} onChange={(event) => updateForm((current) => ({ ...current, auditIncluded: event.target.checked }))} className="mt-1 size-4" />
         <span><strong className="block">Masukkan ke pembukuan audit</strong><span className="text-xs text-muted-foreground">Pembayaran invoice ini ikut dihitung saat pembukuan audit aktif. Jika tidak dicentang, pembayaran hanya masuk pembukuan aktual.</span></span>
       </label>
@@ -596,7 +596,7 @@ export function InvoiceFormPage({
           </Button>
         </div>
       ) : (
-        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+        <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-800">
           Invoice yang sudah lunas atau dibatalkan tidak dapat direvisi.
         </p>
       )}

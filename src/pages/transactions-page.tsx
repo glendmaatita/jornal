@@ -186,14 +186,14 @@ export function TransactionsPage() {
         </Link>}
       </header>
       {auditMode && <AuditReadOnlyNotice />}
-      {filterError && <p role="alert" className="rounded-xl border border-destructive/30 bg-white p-3 text-sm text-destructive">{filterError}</p>}
-      {search.saved && !auditMode && <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Transaksi tersimpan.<Link to="/transactions/$transactionId" params={{ transactionId: search.saved }} className="font-semibold underline">Lihat transaksi</Link></p>}
+      {filterError && <p role="alert" className="rounded-[10px] border border-destructive/30 bg-white p-3 text-sm text-destructive">{filterError}</p>}
+      {search.saved && !auditMode && <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Transaksi tersimpan.<Link to="/transactions/$transactionId" params={{ transactionId: search.saved }} className="font-semibold underline">Lihat transaksi</Link></p>}
       {/* Review queue banner (§24) */}
       {writable && reviewItems.length > 0 && !isReviewMode && (
         <button
           type="button"
           onClick={() => void navigate({ to: "/transactions", search: { filter: "review" } })}
-          className="flex w-full items-center gap-3 rounded-2xl border border-amber-300/70 bg-amber-50 p-4 text-left"
+          className="flex w-full items-center gap-3 rounded-[10px] border border-amber-300/70 bg-amber-50 p-4 text-left"
         >
           <ShieldQuestion className="size-5 shrink-0 text-amber-700" aria-hidden="true" />
           <span className="flex-1 text-sm font-medium text-amber-900">
@@ -231,7 +231,7 @@ export function TransactionsPage() {
             <FilterChip active={direction === "MONEY_OUT"} onClick={() => setDirection(direction === "MONEY_OUT" ? "" : "MONEY_OUT")}>Keluar</FilterChip>
             <Button variant="outline" className="!px-3" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>Filter{filterCount > 0 ? ` (${filterCount})` : ""}</Button>
           </div>
-          <div hidden={!filtersOpen} className="space-y-3 rounded-xl border bg-white p-4">
+          <div hidden={!filtersOpen} className="space-y-3 rounded-[10px] border bg-white p-4">
           <div className="flex flex-wrap gap-2">
             <SelectField
               aria-label="Filter kategori"
@@ -241,7 +241,7 @@ export function TransactionsPage() {
               placeholder="Semua kategori"
               options={[...categoriesForKind("income"), ...categoriesForKind("expense")].map((category) => ({ value: category.id, label: category.name }))}
               className="shrink-0"
-              shellClassName="!rounded-full"
+
             />
             <SelectField
               aria-label="Filter klasifikasi"
@@ -251,7 +251,7 @@ export function TransactionsPage() {
               placeholder="Semua klasifikasi"
               options={Object.entries(CLASSIFICATION_LABELS).map(([value, label]) => ({ value, label }))}
               className="shrink-0"
-              shellClassName="!rounded-full"
+
             />
             <FilterChip active={dateRange !== null} onClick={() => setDateRange(dateRange ? null : { start: "", end: "" })}>
               Tanggal
@@ -319,13 +319,11 @@ export function TransactionsPage() {
             <h2 className="mb-1 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {formatGroupLabel(date, todayIsoDate())}
             </h2>
-            <Card>
-              <CardContent className="divide-y divide-border/40 p-2">
-                {items.map((transaction) => (
-                  <TransactionItem key={transaction.id} transaction={transaction} />
-                ))}
-              </CardContent>
-            </Card>
+            <div className="space-y-1.5">
+              {items.map((transaction) => (
+                <TransactionItem key={transaction.id} transaction={transaction} />
+              ))}
+            </div>
           </section>
         ))}
 
@@ -413,8 +411,8 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       type="button"
       onClick={onClick}
       className={cn(
-        "h-10 shrink-0 rounded-full border px-3 text-sm font-medium transition-colors",
-        active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground",
+        "h-10 shrink-0 rounded-[10px] border px-3 text-sm font-medium transition-colors",
+        active ? "teofin-gradient border-transparent text-white" : "border-transparent bg-white text-[var(--body-text)] hover:text-foreground",
       )}
     >
       {children}

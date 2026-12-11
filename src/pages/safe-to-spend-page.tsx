@@ -147,7 +147,7 @@ export function SafeToSpendPage() {
 
           {/* §55 — contextual weekly insight with reason breakdown */}
           {weeklyChange && weeklyChange.delta !== 0 && (
-            <div className="mt-4 rounded-xl bg-secondary/60 p-3 text-xs leading-relaxed">
+            <div className="mt-4 rounded-[10px] bg-secondary/60 p-3 text-xs leading-relaxed">
               <p className={`flex items-center gap-1.5 font-semibold ${weeklyChange.delta > 0 ? "money-in" : "text-foreground"}`}>
                 {weeklyChange.delta > 0 ? (
                   <TrendingUp className="size-3.5" aria-hidden="true" />
@@ -173,7 +173,7 @@ export function SafeToSpendPage() {
           )}
 
           {isLow && (
-            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-900">
+            <div className="mt-4 rounded-[10px] border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-900">
               <p className="flex items-center gap-1.5 font-semibold">
                 <AlertTriangle className="size-4" aria-hidden="true" />
                 Estimasi ini mungkin belum akurat
@@ -189,7 +189,7 @@ export function SafeToSpendPage() {
             </div>
           )}
           {isMedium && (
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+            <div className="mt-4 rounded-[10px] border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
               <p className="font-semibold">Data mungkin belum lengkap</p>
               <ul className="mt-1.5 list-inside list-disc">
                 {result.confidenceReasons.map((reason) => (
@@ -203,7 +203,7 @@ export function SafeToSpendPage() {
           )}
 
           {result.safeToSpend < 0 && (
-            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-900">
+            <div className="mt-4 rounded-[10px] border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-900">
               <p className="font-semibold">Kewajiban yang direservasi melebihi kas yang tersedia sebesar {formatRupiah(-result.safeToSpend)}.</p>
             </div>
           )}
@@ -227,7 +227,7 @@ export function SafeToSpendPage() {
           {/* Phase 3 — forecast entry point (§61) */}
           <Link
             to="/forecast"
-            className="mt-4 flex items-center justify-between rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-medium text-primary"
+            className="mt-4 flex items-center justify-between rounded-[10px] border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-medium text-primary"
           >
             Lihat Proyeksi Safe To Spend
             <TrendingUp className="size-4" aria-hidden="true" />
@@ -247,7 +247,7 @@ export function SafeToSpendPage() {
           </p>
 
           {profile.lastBalanceCheckIn && profile.lastCheckedBalance !== null && (
-            <div className="mt-3 rounded-xl bg-secondary/60 p-3 text-xs">
+            <div className="mt-3 rounded-[10px] bg-secondary/60 p-3 text-xs">
               <p className="font-medium">
                 Terakhir dicek {formatDateShort(profile.lastBalanceCheckIn)}: {formatRupiah(profile.lastCheckedBalance)}
               </p>
@@ -313,7 +313,7 @@ export function SafeToSpendPage() {
               </span>
             </div>
           </div>
-          <p className="mt-3 rounded-xl bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-3 rounded-[10px] bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
             {result.taxReserveSource === "SHARED_SUBJECT_UNATTRIBUTED" ? "Cadangan otomatis dinonaktifkan karena satu wajib pajak dipakai beberapa company. Buat reserve manual per company sampai atribusi disepakati." : <>Reserve adalah <strong>alokasi virtual</strong>. Gunakan angka ini sebagai pengingat berapa yang sebaiknya tidak dibelanjakan.</>}
           </p>
         </CardContent>
@@ -328,7 +328,7 @@ export function SafeToSpendPage() {
           </p>
 
           {dueSoon.length > 0 && (
-            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <div className="mt-3 rounded-[10px] border border-amber-200 bg-amber-50 p-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
                 <CalendarClock className="size-3.5" aria-hidden="true" />
                 Pengingat jatuh tempo
@@ -350,7 +350,7 @@ export function SafeToSpendPage() {
           )}
 
           {!readOnly && recurringSuggestions.length > 0 && (
-            <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+            <div className="mt-3 rounded-[10px] border border-primary/30 bg-primary/5 p-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <Repeat className="size-3.5" aria-hidden="true" />
                 Terlihat berulang setiap bulan — buat reserve?
@@ -376,7 +376,7 @@ export function SafeToSpendPage() {
 
           {/* Phase 3 — AI reserve recommendations (§64 P2, on-device heuristics) */}
           {!readOnly && reserveRecommendations.length > 0 && (
-            <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+            <div className="mt-3 rounded-[10px] border border-primary/30 bg-primary/5 p-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 Rekomendasi reserve

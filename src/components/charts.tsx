@@ -23,7 +23,7 @@ function ChartTooltip({ datum, anchor, id, onEnter, onLeave }: { datum: TooltipD
   const tooltipRef = useRef<HTMLDivElement>(null)
   const { style } = useAnchoredPopover(true, anchorRef, tooltipRef, { minWidth: 248, matchWidth: false })
   return createPortal(<div ref={tooltipRef} id={id} role="tooltip" style={style} onPointerEnter={onEnter} onPointerLeave={onLeave}
-    className="z-[80] overflow-y-auto rounded-2xl border border-[#dce3ee] bg-white p-4 text-[var(--main-dark)] shadow-[0_12px_36px_rgb(27_29_77/0.18)]">
+    className="z-[80] overflow-y-auto rounded-[10px] border border-[var(--border)] bg-white p-4 text-[var(--main-dark)] shadow-[0_12px_36px_rgb(27_29_77/0.18)]">
     <p className="text-sm font-bold tracking-tight">{datum.label}</p>
     {datum.partial && <p className="mt-1 flex items-center gap-1.5 text-[11px] text-amber-700"><span className="size-1.5 rounded-full bg-amber-500" />Bulan berjalan · data sementara</p>}
     <dl className="mt-3 space-y-2.5">{datum.rows.map((row) => <div key={row.label} className="flex items-center justify-between gap-3 text-xs"><dt className="flex items-center gap-2 text-muted-foreground"><span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />{row.label}</dt><dd className="font-semibold tabular-nums">{formatRupiah(row.value)}</dd></div>)}</dl>
@@ -105,7 +105,7 @@ export function BarChart({ data, height = 140, color = "var(--primary)", ariaLab
   if (data.length === 0) return null
   const active = Math.max(0, Math.min(selected, data.length - 1))
   const maximum = Math.max(...data.map((datum) => Math.abs(datum.value)), 0)
-  if (maximum === 0) return <div role="group" aria-label={ariaLabel}><p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada nilai transaksi tercatat pada rentang grafik ini.</p><ChartTable headers={["Bulan", "Nilai"]} rows={data.map((datum) => [datum.label, formatRupiah(datum.value)])} /></div>
+  if (maximum === 0) return <div role="group" aria-label={ariaLabel}><p className="rounded-[10px] bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada nilai transaksi tercatat pada rentang grafik ini.</p><ChartTable headers={["Bulan", "Nilai"]} rows={data.map((datum) => [datum.label, formatRupiah(datum.value)])} /></div>
   const max = Math.max(maximum, 1)
   const barWidth = 100 / (data.length * 1.6)
 
@@ -144,14 +144,14 @@ export function DualBarChart({ data, height = 140 }: { data: { label: string; in
   if (data.length === 0) return null
   const active = Math.max(0, Math.min(selected, data.length - 1))
   const maximum = Math.max(...data.flatMap((datum) => [datum.in, datum.out]), 0)
-  if (maximum === 0) return <div role="group" aria-label="Grafik uang masuk dan keluar per bulan"><p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada uang masuk atau keluar tercatat pada rentang ini.</p><ChartTable headers={["Bulan", "Masuk", "Keluar"]} rows={data.map((datum) => [datum.label, formatRupiah(datum.in), formatRupiah(datum.out)])} /></div>
+  if (maximum === 0) return <div role="group" aria-label="Grafik uang masuk dan keluar per bulan"><p className="rounded-[10px] bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada uang masuk atau keluar tercatat pada rentang ini.</p><ChartTable headers={["Bulan", "Masuk", "Keluar"]} rows={data.map((datum) => [datum.label, formatRupiah(datum.in), formatRupiah(datum.out)])} /></div>
   const max = Math.max(maximum, 1)
   const groupWidth = 100 / data.length
   const barWidth = groupWidth * 0.3
 
   return (
     <div className="w-full" role="group" aria-label="Grafik uang masuk dan keluar per bulan">
-      <InteractiveBars data={data.map((datum) => ({ ...datum, rows: [{ label: "Masuk", value: datum.in, color: "#3eb290" }, { label: "Keluar", value: datum.out, color: "var(--primary)" }], net: datum.in - datum.out }))} height={height} selected={active} onSelect={setSelected}>
+      <InteractiveBars data={data.map((datum) => ({ ...datum, rows: [{ label: "Masuk", value: datum.in, color: "var(--mint)" }, { label: "Keluar", value: datum.out, color: "var(--primary)" }], net: datum.in - datum.out }))} height={height} selected={active} onSelect={setSelected}>
       <svg viewBox={`0 0 100 ${height}`} className="w-full" preserveAspectRatio="none" style={{ height }} aria-hidden="true">
         {data.map((datum, index) => {
           const groupStart = index * groupWidth
@@ -165,7 +165,7 @@ export function DualBarChart({ data, height = 140 }: { data: { label: string; in
                 width={barWidth}
                 height={inHeight}
                 rx={1}
-                fill="#3eb290"
+                fill="var(--mint)"
               />
               <rect
                 x={groupStart + (groupWidth - barWidth * 2 - 1) / 2 + barWidth + 1}

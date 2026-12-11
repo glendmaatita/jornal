@@ -58,7 +58,7 @@ export default defineConfig({
         display: "standalone",
         orientation: "portrait",
         background_color: "#edf0f2",
-        theme_color: "#1b1d4d",
+        theme_color: "#edf0f2",
         categories: ["business", "finance", "productivity"],
         icons: [
           {

@@ -228,7 +228,7 @@ export function InvoiceSettingsPage() {
           Identitas pengirim, nomor, termin, satuan, dan reminder.
         </p>
       </header>
-      {message && <p className="rounded-xl bg-white p-3 text-sm">{message}</p>}
+      {message && <p className="rounded-[10px] bg-white p-3 text-sm">{message}</p>}
       <Card>
         <CardContent className="grid gap-4 p-4">
           <h2 className="flex items-center gap-2 font-semibold">
@@ -322,7 +322,7 @@ export function InvoiceSettingsPage() {
               setSettings({ ...settings, reminderTimezone })
             }
           />
-          <label className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm">
+          <label className="flex items-center gap-3 rounded-[10px] border border-border bg-card p-3 text-sm">
             <input
               type="checkbox"
               checked={settings.reminderEnabled}
@@ -393,7 +393,7 @@ export function InvoiceSettingsPage() {
                 Instruksi lama yang belum terhubung ke rekening aktif
               </p>
               {legacyPaymentInstructions.map((instruction, index) => (
-                <div key={`${instruction.accountNumber}-${index}`} className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <div key={`${instruction.accountNumber}-${index}`} className="flex items-start justify-between gap-3 rounded-[10px] border border-amber-200 bg-amber-50 p-3">
                   <span className="min-w-0 text-sm">
                     <strong className="block truncate">{instruction.name}</strong>
                     <span className="block tabular-nums text-muted-foreground">{instruction.accountNumber}</span>
@@ -424,7 +424,7 @@ export function InvoiceSettingsPage() {
                 return (
                   <label
                     key={account.id}
-                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${selected ? "border-primary bg-primary/5" : "bg-white hover:border-primary/50"}`}
+                    className={`flex cursor-pointer items-start gap-3 rounded-[10px] border p-3 transition-colors ${selected ? "border-primary bg-primary/5" : "bg-white hover:border-primary/50"}`}
                   >
                     <input
                       type="checkbox"
@@ -448,7 +448,7 @@ export function InvoiceSettingsPage() {
               })}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+            <div className="rounded-[10px] border border-dashed p-4 text-sm text-muted-foreground">
               Belum ada rekening aktif dengan nomor dan nama pemilik lengkap.{" "}
               <Link to="/accounts" className="font-semibold text-[var(--link)] underline">
                 Lengkapi data rekening
@@ -495,7 +495,7 @@ export function InvoiceSettingsPage() {
             {units.map((item) => (
               <button
                 key={item.id}
-                className={`rounded-full border px-3 py-1 text-sm ${item.status === "ARCHIVED" ? "opacity-50" : "bg-white"}`}
+                className={`rounded-[10px] border px-3 py-1 text-sm ${item.status === "ARCHIVED" ? "opacity-50" : "bg-white"}`}
                 onClick={() =>
                   void updateInvoiceUnit(item, {
                     status: item.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE",

@@ -123,7 +123,7 @@ export function MonthField({
           <span className={cn("truncate text-[15px]", !selected && "text-[var(--placeholder)]")}>
             {selected ? formatMonthValue(value) : "Pilih bulan"}
           </span>
-          <CalendarRange className={cn("size-4 shrink-0", open ? "text-[#16579d]" : "text-muted-foreground")} aria-hidden="true" />
+          <CalendarRange className={cn("size-4 shrink-0", open ? "text-[var(--brand-blue)]" : "text-muted-foreground")} aria-hidden="true" />
         </button>
       </FieldShell>
 

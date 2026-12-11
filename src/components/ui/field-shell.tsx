@@ -62,7 +62,7 @@ export function FieldShell({
           <Icon
             className={cn(
               "size-4 shrink-0 transition-colors",
-              error ? "text-destructive" : focused ? "text-[#16579d]" : "text-muted-foreground",
+              error ? "text-destructive" : focused ? "text-[var(--brand-blue)]" : "text-muted-foreground",
             )}
             aria-hidden="true"
           />

@@ -208,7 +208,7 @@ export function AccountsPage() {
             <TextField label="Saldo awal" type="amount" prefix="Rp" value={draft.openingBalance} onChange={(openingBalance) => setDraft((current) => ({ ...current, openingBalance }))} hint="Saldo sebelum mutasi pertama. Perubahan saldo awal ikut mengubah saldo saat ini." />
           </div>
           {editingAccount && (
-            <div className="space-y-2 rounded-xl border bg-slate-50 p-4 text-sm">
+            <div className="space-y-2 rounded-[10px] border bg-slate-50 p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">Saldo saat ini · {editingAccount.name}</span>
                 <span className="font-semibold tabular-nums">{formatRupiah(editingBalance)}</span>
@@ -225,9 +225,9 @@ export function AccountsPage() {
             </div>
           )}
           {editingId && (
-            <button type="button" onClick={() => setDraft((current) => ({ ...current, enabled: !current.enabled }))} className="flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left">
+            <button type="button" onClick={() => setDraft((current) => ({ ...current, enabled: !current.enabled }))} className="flex w-full items-center justify-between rounded-[10px] border px-4 py-3 text-left">
               <span><span className="block text-sm font-semibold">Rekening aktif</span><span className="block text-xs text-muted-foreground">Rekening aktif tersedia untuk transaksi baru.</span></span>
-              <span className={`relative h-6 w-11 rounded-full transition-colors ${draft.enabled ? "bg-primary" : "bg-slate-300"}`} aria-label={draft.enabled ? "Aktif" : "Nonaktif"}><span className={`absolute top-1 size-4 rounded-full bg-white transition-transform ${draft.enabled ? "translate-x-6" : "translate-x-1"}`} /></span>
+              <span className={`switch ${draft.enabled ? "switch--on" : ""}`} aria-label={draft.enabled ? "Aktif" : "Nonaktif"}><span className="switch__thumb" /></span>
             </button>
           )}
           {needsIdentity && !formComplete && draft.name.trim() && <p className="text-xs text-amber-700">Nama bank/penyedia, nomor rekening, dan nama pemilik wajib diisi.</p>}
@@ -286,7 +286,7 @@ export function AccountsPage() {
                 <Button variant="ghost" size="sm" onClick={() => void removeAccount(selected)}><Trash2 className="size-4" aria-hidden="true" />Hapus</Button>
               </div>}
             </div>
-            {mutations.length === 0 ? <p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada mutasi untuk rekening ini.</p> : (
+            {mutations.length === 0 ? <p className="rounded-[10px] bg-secondary/50 p-4 text-sm text-muted-foreground">Belum ada mutasi untuk rekening ini.</p> : (
               <div className="divide-y divide-border/50">
                 {mutations.map(({ transaction, isIncoming, isTransfer }) => (
                   <Link key={transaction.id} to="/transactions/$transactionId" params={{ transactionId: transaction.id }} className="flex items-center gap-3 py-3 hover:bg-accent/40">

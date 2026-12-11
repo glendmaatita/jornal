@@ -65,7 +65,7 @@ export function SyncCenterPage() {
           <Button onClick={() => void refreshFromServer()}><RefreshCw aria-hidden="true" />Segarkan dari server</Button>
         </CardContent>
       </Card>
-      <p className="flex items-center gap-2 rounded-xl border border-dashed p-4 text-sm text-muted-foreground"><CircleCheck className="size-4 text-emerald-600" aria-hidden="true" />Saat tersambung, perbedaan data diselesaikan otomatis memakai versi server.</p>
+      <p className="flex items-center gap-2 rounded-[10px] border border-dashed p-4 text-sm text-muted-foreground"><CircleCheck className="size-4 text-emerald-600" aria-hidden="true" />Saat tersambung, perbedaan data diselesaikan otomatis memakai versi server.</p>
     </div>
   )
 }

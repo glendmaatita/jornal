@@ -190,9 +190,9 @@ export function InvoiceDetailPage({
               </Link>
             )}
           </header>
-          {correctionSaved && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-800">Koreksi pembayaran berhasil disimpan.</p>}
+          {correctionSaved && <p role="status" className="rounded-[10px] border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-800">Koreksi pembayaran berhasil disimpan.</p>}
           {error && (
-            <p className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            <p className="flex items-start gap-2 rounded-[10px] bg-red-50 p-3 text-sm text-red-700">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {error}
             </p>
@@ -232,7 +232,7 @@ export function InvoiceDetailPage({
             <Link
               to="/invoices/$invoiceId/preview"
               params={{ invoiceId }}
-              className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-[#ced6e1] bg-white px-5 text-sm font-semibold hover:bg-[#f1f5fd]"
+              className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-[var(--border)] bg-white px-5 text-sm font-semibold hover:bg-[var(--soft-blue)]"
             >
               <Eye className="size-4" aria-hidden="true" />
               Preview
@@ -257,7 +257,7 @@ export function InvoiceDetailPage({
             )}
           </div>
           {invoice.status === "UNPAID" && (
-            <section className="grid gap-3 rounded-xl border bg-white p-4">
+            <section className="grid gap-3 rounded-[10px] border bg-white p-4">
               <h2 className="flex items-center gap-2 font-semibold">
                 <BadgeCheck className="size-4 text-primary" aria-hidden="true" />
                 Catat pembayaran
@@ -361,7 +361,7 @@ export function InvoiceDetailPage({
             </section>
           )}
           {invoice.status === "PAID" && (
-            <section className="grid gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <section className="grid gap-3 rounded-[10px] border border-emerald-200 bg-emerald-50 p-4">
               <h2 className="flex items-center gap-2 font-semibold text-emerald-800">
                 <CircleCheck className="size-4" aria-hidden="true" />
                 Invoice lunas
@@ -371,7 +371,7 @@ export function InvoiceDetailPage({
           )}
           {invoice.status === "PAID" && <InvoiceSupplierPayments key={invoice.id} invoice={invoice} accounts={accounts} defaultAccountId={payments[payments.length - 1]?.accountId || effectiveAccountId} />}
           {payments.length > 0 && (
-            <section className="grid gap-3 rounded-xl border bg-white p-4">
+            <section className="grid gap-3 rounded-[10px] border bg-white p-4">
               <p className="flex items-center gap-2 font-semibold text-emerald-700">
                 <CircleCheck className="size-4" aria-hidden="true" />
                 Riwayat pembayaran
@@ -391,7 +391,7 @@ export function InvoiceDetailPage({
               ))}
             </section>
           )}
-          <section className="grid gap-3 rounded-xl border bg-white p-4" aria-label="Uang keluar terkait">
+          <section className="grid gap-3 rounded-[10px] border bg-white p-4" aria-label="Uang keluar terkait">
             <h2 className="flex items-center gap-2 font-semibold"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" />Uang keluar terkait</h2>
             {relatedExpenses.length ? <>
               <p className="text-sm text-muted-foreground">{relatedExpenses.length} transaksi · Total {formatRupiah(relatedExpenses.reduce((sum, transaction) => sum + transaction.amount, 0))}</p>
@@ -455,7 +455,7 @@ export function InvoiceDetailPage({
           </div>
         </>
       )}
-      <div className="rounded-xl bg-slate-200 p-2" ref={documentRef}>
+      <div className="rounded-[10px] bg-slate-200 p-2" ref={documentRef}>
         <InvoicePaperFit className="overflow-hidden">
           <InvoiceDocument invoice={invoice} logoDataUrl={logo.data?.dataUrl} />
         </InvoicePaperFit>

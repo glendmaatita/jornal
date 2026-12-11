@@ -37,7 +37,7 @@ export function TransactionTemplatesPage() {
         <h1 className="flex items-center gap-2 text-2xl"><LayoutTemplate className="size-5 text-primary" aria-hidden="true" />Template Transaksi</h1>
         <p className="text-sm text-muted-foreground">Template hanya mengisi form; tidak pernah mencatat uang otomatis.</p>
       </header>
-      <div className="grid gap-3 rounded-xl border bg-white p-4">
+      <div className="grid gap-3 rounded-[10px] border bg-white p-4">
         <TextField label="Nama template" icon={LayoutTemplate} value={form.name} onChange={(name) => setForm({ ...form, name })} />
         <TextField label="Deskripsi" icon={PenLine} value={form.description} onChange={(description) => setForm({ ...form, description })} />
         <TextField label="Nominal opsional" icon={Banknote} type="amount" value={form.amount} onChange={(amount) => setForm({ ...form, amount })} />
@@ -60,8 +60,8 @@ export function TransactionTemplatesPage() {
         </Button>
       </div>
       {items.map((item) => (
-        <div key={item.id} className="flex items-center gap-3 rounded-xl border bg-white p-3">
-          <span className={item.direction === "MONEY_IN" ? "grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700" : "grid size-9 shrink-0 place-items-center rounded-xl bg-[#f1f5fd] text-[var(--main-dark)]"}>
+        <div key={item.id} className="flex items-center gap-3 rounded-[10px] border bg-white p-3">
+          <span className={item.direction === "MONEY_IN" ? "grid size-9 shrink-0 place-items-center rounded-[10px] bg-emerald-50 text-emerald-700" : "grid size-9 shrink-0 place-items-center rounded-[10px] bg-[var(--soft-blue)] text-[var(--main-dark)]"}>
             {item.direction === "MONEY_IN" ? <ArrowDownLeft className="size-4" aria-hidden="true" /> : <ArrowUpRight className="size-4" aria-hidden="true" />}
           </span>
           <a href={`/add?direction=${item.direction}&amount=${item.amount || ""}&description=${encodeURIComponent(item.description)}`} className="min-w-0 flex-1">

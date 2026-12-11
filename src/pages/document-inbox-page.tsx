@@ -131,7 +131,7 @@ export function DocumentInboxPage() {
           dikonfirmasi.
         </p>
       </header>
-      {message && <p className="rounded-xl bg-white p-3 text-sm">{message}</p>}
+      {message && <p className="rounded-[10px] bg-white p-3 text-sm">{message}</p>}
       <div className="grid grid-cols-2 gap-3">
         <Button disabled={busy} onClick={() => camera.current?.click()}>
           <Camera />
@@ -247,7 +247,7 @@ export function DocumentInboxPage() {
             >
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f1f5fd] text-[#16579d]">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[var(--soft-blue)] text-[var(--brand-blue)]">
                     <FileImage className="size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">

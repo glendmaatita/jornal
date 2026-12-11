@@ -9,7 +9,6 @@ import { AlertTriangle, ArrowRight, CalendarClock, FileText, HandCoins, Inbox, U
 import { TransactionItem } from "@/components/transaction-item"
 import { PeriodSelector } from "@/components/period-selector"
 import { inPeriod, resolvePeriod, type PeriodPreset } from "@/lib/period"
-import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatDateShort, formatPeriodLabel, formatRupiah, formatSignedRupiah, todayIsoDate } from "@/lib/format"
@@ -79,7 +78,7 @@ export function HomePage() {
       {safeToSpend && (
         <Link to="/safe-to-spend" className="block" aria-label="Lihat rincian Safe To Spend">
           <Card
-            className="border border-[#e2a9cb]/60 bg-[var(--main-dark)] text-white shadow-lg transition-transform active:scale-[0.99]"
+            className="bg-[linear-gradient(135deg,#1b1d4d_0%,#16579d_100%)] text-white shadow-[0_12px_32px_rgb(27_29_77/0.22)] transition-transform active:scale-[0.99]"
           >
             <CardContent className="p-5">
               <div className="flex items-start justify-between gap-3">
@@ -116,12 +115,12 @@ export function HomePage() {
       {!safeToSpend && <Card><CardContent className="p-5"><p role="status">{safeQuery.isPending ? "Memuat posisi kas…" : "Posisi kas belum tersedia. Periksa data rekening dan profil bisnis."}</p></CardContent></Card>}
       {!auditMode && <ActionCenter />}
       <div className="pt-1"><h2 className="mb-2 text-sm font-semibold">Ringkasan periode</h2><PeriodSelector preset={preset} custom={custom} onChange={setPreset} onCustomChange={setCustom} /></div>
-      {!auditMode && nextTax && <Link to="/tax" className="block" aria-label="Lihat agenda pajak berikutnya"><Card><CardContent className="flex items-center justify-between gap-3 p-4"><div className="flex min-w-0 items-start gap-3"><span className="rounded-xl bg-amber-50 p-2 text-amber-700"><CalendarClock className="size-5" /></span><div className="min-w-0"><p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Pajak berikutnya · {nextTax.action}</p><p className="truncate font-semibold">{nextTax.label} · {formatPeriodLabel(nextTax.period)}</p><p className="text-xs text-muted-foreground">{formatDateShort(nextTax.due.slice(0, 10))} · {nextTax.amount === null ? "nominal belum tersedia/tidak berlaku" : formatRupiah(nextTax.amount)}</p></div></div><ArrowRight className="size-4 shrink-0 text-muted-foreground" /></CardContent></Card></Link>}
+      {!auditMode && nextTax && <Link to="/tax" className="block" aria-label="Lihat agenda pajak berikutnya"><Card><CardContent className="flex items-center justify-between gap-3 p-4"><div className="flex min-w-0 items-start gap-3"><span className="rounded-[10px] bg-amber-50 p-2 text-amber-700"><CalendarClock className="size-5" /></span><div className="min-w-0"><p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Pajak berikutnya · {nextTax.action}</p><p className="truncate font-semibold">{nextTax.label} · {formatPeriodLabel(nextTax.period)}</p><p className="text-xs text-muted-foreground">{formatDateShort(nextTax.due.slice(0, 10))} · {nextTax.amount === null ? "nominal belum tersedia/tidak berlaku" : formatRupiah(nextTax.amount)}</p></div></div><ArrowRight className="size-4 shrink-0 text-muted-foreground" /></CardContent></Card></Link>}
 
       {outstandingReceivables > 0 && (
-        <Link to="/receivables" className="flex items-center justify-between rounded-xl border border-[#df1769]/20 bg-[#fff1f7] px-4 py-3 text-sm">
-          <span className="flex items-center gap-2"><HandCoins className="size-4 shrink-0 text-[#8c1249]" aria-hidden="true" /><span><strong className="text-[#8c1249]">Piutang berjalan</strong><span className="ml-2 text-muted-foreground">Uang yang masih harus dikembalikan</span></span></span>
-          <strong className="shrink-0 text-[#8c1249]">{formatRupiah(outstandingReceivables)}</strong>
+        <Link to="/receivables" className="flex items-center justify-between rounded-[10px] border border-[var(--link)]/20 bg-[var(--pink-soft)] px-4 py-3 text-sm">
+          <span className="flex items-center gap-2"><HandCoins className="size-4 shrink-0 text-[var(--pink-deep)]" aria-hidden="true" /><span><strong className="text-[var(--pink-deep)]">Piutang berjalan</strong><span className="ml-2 text-muted-foreground">Uang yang masih harus dikembalikan</span></span></span>
+          <strong className="shrink-0 text-[var(--pink-deep)]">{formatRupiah(outstandingReceivables)}</strong>
         </Link>
       )}
 
@@ -171,19 +170,19 @@ export function HomePage() {
       {validPeriod && <Card>
         <CardContent className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-lg tracking-tight"><ChartNoAxesCombined className="size-4 text-primary" aria-hidden="true" />{period.label}</h2>
+            <h2 className="type-h4 flex items-center gap-2"><ChartNoAxesCombined className="size-4 text-primary" aria-hidden="true" />{period.label}</h2>
 
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 text-center sm:grid-cols-3">
-            <div className="rounded-xl bg-secondary/60 p-3">
+            <div className="rounded-[10px] bg-secondary/60 p-3">
               <p className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-muted-foreground"><TrendingUp className="size-3 text-emerald-500" aria-hidden="true" />Uang Masuk</p>
               <p className="mt-1 text-sm font-semibold money-in tabular-nums">{formatRupiah(moneyIn)}</p>
             </div>
-            <div className="rounded-xl bg-secondary/60 p-3">
+            <div className="rounded-[10px] bg-secondary/60 p-3">
               <p className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-muted-foreground"><TrendingDown className="size-3 text-amber-700" aria-hidden="true" />Uang Keluar</p>
               <p className="mt-1 text-sm font-semibold tabular-nums">{formatRupiah(moneyOut)}</p>
             </div>
-            <div className="col-span-2 rounded-xl bg-secondary/60 p-3 sm:col-span-1">
+            <div className="col-span-2 rounded-[10px] bg-secondary/60 p-3 sm:col-span-1">
               <p className="text-[11px] font-medium text-muted-foreground">Arus kas bersih</p>
               <p className={cnNet(netCashFlow, "mt-1 text-sm font-semibold tabular-nums")}>{formatSignedRupiah(netCashFlow)}</p>
             </div>
@@ -212,9 +211,9 @@ export function HomePage() {
       </Card>}
 
             <nav className="grid grid-cols-3 gap-2" aria-label="Fitur bisnis">
-        <Link to="/invoices" className="flex flex-col items-center gap-1.5 rounded-xl bg-white p-3 text-center text-sm font-semibold text-[var(--link)] shadow-sm transition-transform active:scale-[0.98]"><span className="grid size-9 place-items-center rounded-full bg-[#f1f5fd]"><FileText className="size-4" aria-hidden="true" /></span>Invoice</Link>
-        <Link to="/customers" className="flex flex-col items-center gap-1.5 rounded-xl bg-white p-3 text-center text-sm font-semibold text-[var(--link)] shadow-sm transition-transform active:scale-[0.98]"><span className="grid size-9 place-items-center rounded-full bg-[#f1f5fd]"><Users className="size-4" aria-hidden="true" /></span>Pelanggan</Link>
-        <Link to="/inbox" className="flex flex-col items-center gap-1.5 rounded-xl bg-white p-3 text-center text-sm font-semibold text-[var(--link)] shadow-sm transition-transform active:scale-[0.98]"><span className="grid size-9 place-items-center rounded-full bg-[#f1f5fd]"><Inbox className="size-4" aria-hidden="true" /></span>Inbox</Link>
+        <Link to="/invoices" className="flex flex-col items-center gap-2 rounded-[10px] bg-white px-2 py-3 text-center text-sm font-semibold text-[var(--main-dark)] shadow-[0_1px_2px_rgb(27_29_77/0.04)] transition-transform active:scale-[0.98]"><span className="grid size-10 place-items-center rounded-full bg-[var(--mint)] text-white"><FileText className="size-4" aria-hidden="true" /></span>Invoice</Link>
+        <Link to="/customers" className="flex flex-col items-center gap-2 rounded-[10px] bg-white px-2 py-3 text-center text-sm font-semibold text-[var(--main-dark)] shadow-[0_1px_2px_rgb(27_29_77/0.04)] transition-transform active:scale-[0.98]"><span className="grid size-10 place-items-center rounded-full bg-[var(--sky)] text-white"><Users className="size-4" aria-hidden="true" /></span>Pelanggan</Link>
+        <Link to="/inbox" className="flex flex-col items-center gap-2 rounded-[10px] bg-white px-2 py-3 text-center text-sm font-semibold text-[var(--main-dark)] shadow-[0_1px_2px_rgb(27_29_77/0.04)] transition-transform active:scale-[0.98]"><span className="grid size-10 place-items-center rounded-full bg-[var(--coral)] text-white"><Inbox className="size-4" aria-hidden="true" /></span>Inbox</Link>
       </nav>
 
       {/* Tax reserve widget (§10.5) */}
@@ -237,19 +236,19 @@ export function HomePage() {
       )}
 
       {/* Recent transactions (§10.6) */}
-      <Card>
-        <CardContent className="p-3">
-          <div className="flex items-center justify-between px-2 py-2">
-            <h2 className="flex items-center gap-2 text-lg tracking-tight"><ClipboardList className="size-4 text-primary" aria-hidden="true" />Transaksi Terbaru</h2>
-            <Badge>{transactions.length} total</Badge>
+      <section>
+        <div className="flex items-center justify-between px-1 pb-2">
+          <h2 className="type-h4 flex items-center gap-2 text-[var(--main-dark)]"><ClipboardList className="size-4 text-[var(--brand-blue)]" aria-hidden="true" />Transaksi Terbaru</h2>
+          <Link to="/transactions" className="text-sm font-semibold text-[var(--link)]">Lihat semua</Link>
+        </div>
+        {recent.length > 0 ? (
+          <div className="space-y-1.5">
+            {recent.map((transaction) => (
+              <TransactionItem key={transaction.id} transaction={transaction} />
+            ))}
           </div>
-          {recent.length > 0 ? (
-            <div className="divide-y divide-border/40">
-              {recent.map((transaction) => (
-                <TransactionItem key={transaction.id} transaction={transaction} />
-              ))}
-            </div>
-          ) : (
+        ) : (
+          <Card>
             <div className="px-2 py-8 text-center">
               <ClipboardList className="mx-auto mb-2 size-8 text-muted-foreground/50" aria-hidden="true" />
               <p className="text-sm text-muted-foreground">Belum ada transaksi.</p>
@@ -258,9 +257,9 @@ export function HomePage() {
                 Catat transaksi pertama
               </Link>
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </Card>
+        )}
+      </section>
     </div>
   )
 }

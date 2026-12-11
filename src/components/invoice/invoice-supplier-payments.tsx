@@ -102,7 +102,7 @@ export function InvoiceSupplierPayments({ invoice, accounts, defaultAccountId }:
   }
 
   return (
-    <section className="grid gap-3 rounded-xl border bg-white p-4" aria-label="Pembayaran supplier">
+    <section className="grid gap-3 rounded-[10px] border bg-white p-4" aria-label="Pembayaran supplier">
       <h2 className="flex items-center gap-2 font-semibold"><ArrowUpRight className="size-4 text-primary" aria-hidden="true" />Pembayaran supplier</h2>
       <p className="text-sm text-muted-foreground">Satu invoice bisa digunakan untuk beberapa supplier. Catat setiap pembayaran dengan nominal dan rekening asal masing-masing.</p>
       {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
@@ -110,7 +110,7 @@ export function InvoiceSupplierPayments({ invoice, accounts, defaultAccountId }:
         {rows.map((row, index) => {
           const errors: Partial<ReturnType<typeof errorsFor>> = showErrors ? errorsFor(row) : {}
           return (
-            <fieldset key={row.id} disabled={saving || readOnly} className="min-w-0 space-y-3 rounded-xl border p-3">
+            <fieldset key={row.id} disabled={saving || readOnly} className="min-w-0 space-y-3 rounded-[10px] border p-3">
               <legend className="px-1 text-sm font-semibold">Pembayaran supplier {index + 1}</legend>
               <TextField label="Nama supplier (opsional)" icon={User} value={row.supplier} onChange={(supplier) => updateRow(row.id, { supplier })} placeholder="Nama supplier" error={errors.supplier} autoFocus />
               <TextField label="Nominal pembayaran supplier" type="amount" prefix="Rp" value={row.amount} onChange={(amount) => updateRow(row.id, { amount })} error={errors.amount} required />

@@ -63,7 +63,7 @@ export function AutocompleteField({ label, icon, value, onChange, placeholder, o
         {items.map((item, index) => <div key={item} id={`${id}-option-${index}`} data-option-index={index} role="option" aria-selected={item === value}
           className={cn("listbox-option", active === index && "listbox-option--active", item === value && "listbox-option--selected")}
           onMouseDown={(event) => event.preventDefault()} onPointerMove={() => setActive(index)} onClick={() => choose(index)}>
-          <span className="min-w-0 flex-1 truncate">{item}</span>{item === value && <Check className="size-4 shrink-0 text-[#16579d]" aria-hidden="true" />}
+          <span className="min-w-0 flex-1 truncate">{item}</span>{item === value && <Check className="size-4 shrink-0 text-[var(--brand-blue)]" aria-hidden="true" />}
         </div>)}
       </div>
     </div>, document.body)}

@@ -6,12 +6,12 @@ export function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
-      className={cn("rounded-[1.5rem] border border-border/70 bg-card text-card-foreground shadow-sm", className)}
+      className={cn("rounded-[10px] border-0 bg-card text-card-foreground shadow-[0_1px_2px_rgb(27_29_77/0.04)]", className)}
       {...props}
     />
   )
 }
 
 export function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card-content" className={cn("p-6", className)} {...props} />
+  return <div data-slot="card-content" className={cn("p-5", className)} {...props} />
 }

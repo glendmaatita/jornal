@@ -114,18 +114,18 @@ export function CompaniesPage() {
     <div className="space-y-4 pb-8">
       <div className="flex items-center justify-between gap-3">
         <div><h1 className="flex items-center gap-2 text-2xl tracking-tight"><Building2 className="size-5 text-primary" aria-hidden="true" />Company</h1><p className="mt-1 text-sm text-muted-foreground">Setiap company memiliki pembukuan terpisah.</p></div>
-        {multiCompanyCreationEnabled && <Link to="/companies/new" onClick={() => rememberCompanyCreationReturn()} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--main-dark)] px-4 text-sm font-semibold text-white"><Plus className="size-4" />Tambah</Link>}
+        {multiCompanyCreationEnabled && <Link to="/companies/new" onClick={() => rememberCompanyCreationReturn()} className="inline-flex h-10 items-center gap-2 rounded-[10px] teofin-gradient px-4 text-sm font-semibold text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)]"><Plus className="size-4" />Tambah</Link>}
       </div>
-      {accessEnded && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800" role="status">Akses ke company sebelumnya sudah berakhir. Pilih company lain atau buat company baru.</p>}
-      {(message || error) && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{message || String(error)}</p>}
+      {accessEnded && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-800" role="status">Akses ke company sebelumnya sudah berakhir. Pilih company lain atau buat company baru.</p>}
+      {(message || error) && <p className="rounded-[10px] bg-red-50 p-3 text-sm text-red-700" role="alert">{message || String(error)}</p>}
       {companies.length > 5 && <TextField value={search} onChange={setSearch} label="Cari company" icon={Search} />}
       <div className="space-y-3">
         {visibleCompanies.map((company) => (
-          <Card key={company.id} className={company.id === current?.id ? "border-[#df1769]/50" : ""}>
+          <Card key={company.id} className={company.id === current?.id ? "border-[var(--link)]/50" : ""}>
             <CardContent className="p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3"><CompanyLogo company={company} /><div className="min-w-0"><p className="truncate font-semibold">{company.name}</p><p className="text-xs text-muted-foreground">{company.status === "ARCHIVED" ? "Diarsipkan" : company.id === current?.id ? "Company aktif" : "Aktif"}{pendingCounts[company.id] ? ` · ${pendingCounts[company.id]} perubahan tertunda` : ""}</p></div></div>
-                {company.id === current?.id && <Check className="size-5 text-[#df1769]" aria-label="Company aktif" />}
+                {company.id === current?.id && <Check className="size-5 text-[var(--link)]" aria-label="Company aktif" />}
               </div>
               {editing === company.id ? <div className="mt-4 flex gap-2"><div className="flex-1"><TextField value={name} onChange={setName} label="Nama company" icon={Building2} /></div><Button className="mt-6" size="sm" onClick={() => void saveName(company)} disabled={pending === company.id}><Check aria-hidden="true" />Simpan</Button></div> : null}
               <div className="mt-4 flex flex-wrap gap-2 border-t border-border/60 pt-3">

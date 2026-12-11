@@ -425,7 +425,7 @@ export function TransactionFormPage() {
         <button
           type="button"
           onClick={() => setShowSmart((current) => !current)}
-          className="mb-3 flex w-full items-center gap-2 rounded-[10px] border border-[#16579d]/25 bg-white px-4 py-3 text-left text-sm font-medium text-[#16579d]"
+          className="mb-3 flex w-full items-center gap-2 rounded-[10px] border border-[var(--brand-blue)]/25 bg-white px-4 py-3 text-left text-sm font-medium text-[var(--brand-blue)]"
         >
           <Sparkles className="size-4" aria-hidden="true" />
           Tulis cepat: "bayar iklan meta 3jt"
@@ -451,26 +451,26 @@ export function TransactionFormPage() {
 
       {/* Primary entry types stay visible; less frequent types use one compact menu. */}
       {!supplierInvoiceIdFromUrl && <div className="mb-4 grid grid-cols-3 gap-2">
-        <button type="button" aria-pressed={mode === "money_in"} onClick={() => { setMode("money_in"); setClassificationOverride(null); setCategoryId(null) }} className={cn("flex min-h-11 items-center justify-center gap-1 rounded-xl border text-sm font-semibold", mode === "money_in" ? "border-primary bg-primary text-white" : "bg-white")}><ArrowDownLeft className="size-4" />Masuk</button>
-        <button type="button" aria-pressed={mode === "money_out"} onClick={() => { setMode("money_out"); setClassificationOverride(null); setCategoryId(null) }} className={cn("flex min-h-11 items-center justify-center gap-1 rounded-xl border text-sm font-semibold", mode === "money_out" ? "border-primary bg-primary text-white" : "bg-white")}><ArrowUpRight className="size-4" />Keluar</button>
-        <SelectField aria-label="Jenis transaksi lain" size="compact" placeholder="Lainnya" value={mode === "money_in" || mode === "money_out" ? "" : mode} onChange={(value) => { setMode(value as Mode); setClassificationOverride(value === "receivable" ? "RECEIVABLE_CREATED" : null); setCategoryId(null); if (value === "receivable" || value === "transfer") setShowMore(true) }} options={[{ value: "receivable", label: "Piutang" }, { value: "owner_withdrawal", label: "Prive" }, { value: "transfer", label: "Transfer" }]} className="min-w-0" shellClassName="!px-2 !rounded-xl" />
+        <button type="button" aria-pressed={mode === "money_in"} onClick={() => { setMode("money_in"); setClassificationOverride(null); setCategoryId(null) }} className={cn("flex min-h-11 items-center justify-center gap-1 rounded-[10px] border text-sm font-semibold", mode === "money_in" ? "teofin-gradient border-transparent text-white" : "bg-white")}><ArrowDownLeft className="size-4" />Masuk</button>
+        <button type="button" aria-pressed={mode === "money_out"} onClick={() => { setMode("money_out"); setClassificationOverride(null); setCategoryId(null) }} className={cn("flex min-h-11 items-center justify-center gap-1 rounded-[10px] border text-sm font-semibold", mode === "money_out" ? "teofin-gradient border-transparent text-white" : "bg-white")}><ArrowUpRight className="size-4" />Keluar</button>
+        <SelectField aria-label="Jenis transaksi lain" size="compact" placeholder="Lainnya" value={mode === "money_in" || mode === "money_out" ? "" : mode} onChange={(value) => { setMode(value as Mode); setClassificationOverride(value === "receivable" ? "RECEIVABLE_CREATED" : null); setCategoryId(null); if (value === "receivable" || value === "transfer") setShowMore(true) }} options={[{ value: "receivable", label: "Piutang" }, { value: "owner_withdrawal", label: "Prive" }, { value: "transfer", label: "Transfer" }]} className="min-w-0" shellClassName="!px-2 !rounded-[10px]" />
       </div>}
 
       {isReceivablePayment && repaymentSource && (
-        <div className="mb-4 rounded-[10px] border border-[#df1769]/25 bg-[#fff1f7] p-3 text-sm text-[#8c1249]">
+        <div className="mb-4 rounded-[10px] border border-[var(--link)]/25 bg-[var(--pink-soft)] p-3 text-sm text-[var(--pink-deep)]">
           Mencatat pelunasan dari <strong>{repaymentSource.supplierCustomer || repaymentSource.description}</strong>. Sisa piutang {formatRupiah(repaymentRemaining ?? repaymentSource.amount)}. Ini bukan omzet.
         </div>
       )}
 
       {supplierInvoiceIdFromUrl && !editing && (
-        <div className="mb-4 rounded-[10px] border border-[#16579d]/25 bg-[#f1f5fd] p-3 text-sm text-[#16579d]">
+        <div className="mb-4 rounded-[10px] border border-[var(--brand-blue)]/25 bg-[var(--soft-blue)] p-3 text-sm text-[var(--brand-blue)]">
           <p>Catat uang keluar untuk supplier setelah invoice lunas. Isi nominal dan periksa rekening asal sebelum menyimpan. Nama supplier boleh dikosongkan.</p>
           <p className="mt-2">Invoice terkait: <Link to="/invoices/$invoiceId" params={{ invoiceId: supplierInvoiceIdFromUrl }} className="font-semibold underline">{selectedInvoice.data?.invoice ? formatInvoiceNumber(selectedInvoice.data.invoice.invoiceNumber, selectedInvoice.data.invoice.sequence, selectedInvoice.data.invoice.issueDate) || "Lihat invoice" : "Lihat invoice"}</Link>{selectedInvoice.data?.invoice && <> · Total invoice <strong>{formatRupiah(selectedInvoice.data.invoice.grandTotal)}</strong></>}</p>
         </div>
       )}
 
       {mode === "owner_withdrawal" && (
-        <div className="mb-4 rounded-[10px] border border-[#df1769]/25 bg-[#fff1f7] p-3 text-sm text-[#8c1249]">
+        <div className="mb-4 rounded-[10px] border border-[var(--link)]/25 bg-[var(--pink-soft)] p-3 text-sm text-[var(--pink-deep)]">
           Pengambilan uang perusahaan untuk keperluan pribadi. Saldo kas berkurang, tetapi transaksi ini bukan biaya bisnis dan tidak mengurangi pajak.
         </div>
       )}
@@ -495,7 +495,7 @@ export function TransactionFormPage() {
           />
 
           {mode === "transfer" ? (
-            <div className="space-y-3 rounded-[10px] bg-[#f1f5fd] p-3">
+            <div className="space-y-3 rounded-[10px] bg-[var(--soft-blue)] p-3">
               <p className="text-sm font-medium">Transfer antar rekening — tidak dihitung sebagai omzet atau biaya</p>
               <SelectField
                 label="Dari akun"
@@ -544,7 +544,7 @@ export function TransactionFormPage() {
           />
 
           {direction === "MONEY_OUT" && mode !== "transfer" && !supplierInvoiceIdFromUrl && (
-            <details open={showInvoiceLink || Boolean(relatedInvoiceId)} onToggle={(event) => setShowInvoiceLink(event.currentTarget.open)} className="rounded-xl border bg-secondary/40 p-3"><summary className="cursor-pointer text-sm font-semibold">Kaitkan invoice (opsional)</summary><div className="mt-3 space-y-3">
+            <details open={showInvoiceLink || Boolean(relatedInvoiceId)} onToggle={(event) => setShowInvoiceLink(event.currentTarget.open)} className="rounded-[10px] border bg-secondary/40 p-3"><summary className="cursor-pointer text-sm font-semibold">Kaitkan invoice (opsional)</summary><div className="mt-3 space-y-3">
               <TextField label="Cari invoice terkait" value={invoiceSearch} onChange={setInvoiceSearch} placeholder="Nomor invoice atau pelanggan" />
               <SelectField
                 label="Kaitkan ke invoice"
@@ -568,7 +568,7 @@ export function TransactionFormPage() {
             />
           )}
 
-          {mode !== "transfer" && !isReceivableCreation && !isReceivablePayment && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-secondary p-3"><div className="text-sm"><p>Kategori disarankan: <strong>{ALL_CATEGORIES.find((category) => category.id === effectiveCategoryId)?.name ?? "Belum ditentukan"}</strong></p>{reviewStatus === "NEEDS_REVIEW" && description.trim() && <p className="mt-1 text-xs text-amber-800">Periksa kategori sebelum menyimpan.</p>}</div><button type="button" onClick={() => setShowMore(true)} className="min-h-10 rounded-lg border bg-white px-3 text-sm font-semibold text-primary">Ubah</button></div>}
+          {mode !== "transfer" && !isReceivableCreation && !isReceivablePayment && <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-secondary p-3"><div className="text-sm"><p>Kategori disarankan: <strong>{ALL_CATEGORIES.find((category) => category.id === effectiveCategoryId)?.name ?? "Belum ditentukan"}</strong></p>{reviewStatus === "NEEDS_REVIEW" && description.trim() && <p className="mt-1 text-xs text-amber-800">Periksa kategori sebelum menyimpan.</p>}</div><button type="button" onClick={() => setShowMore(true)} className="min-h-10 rounded-lg border bg-white px-3 text-sm font-semibold text-primary">Ubah</button></div>}
 
           {/* Opsi tambahan (§15) */}
           <button
@@ -581,7 +581,7 @@ export function TransactionFormPage() {
           </button>
 
           {showMore && (
-            <div className="space-y-3 rounded-[10px] bg-[#f1f5fd] p-3">
+            <div className="space-y-3 rounded-[10px] bg-[var(--soft-blue)] p-3">
               {mode !== "transfer" && !isReceivableCreation && !isReceivablePayment && (
                 <>
                   <SelectField
@@ -719,11 +719,11 @@ export function TransactionFormPage() {
             </div>
           )}
 
-          <label className="my-4 flex items-start gap-3 rounded-xl border bg-secondary/40 p-3 text-sm">
+          <label className="my-4 flex items-start gap-3 rounded-[10px] border bg-secondary/40 p-3 text-sm">
             <input type="checkbox" checked={auditIncluded} onChange={(event) => setAuditIncluded(event.target.checked)} className="mt-1 size-4" />
             <span><strong className="block">Masukkan ke pembukuan audit</strong><span className="text-xs text-muted-foreground">Ikut dihitung saat pembukuan audit aktif.</span></span>
           </label>
-          <div className="entry-actions fixed inset-x-0 z-40 mx-auto flex max-w-[760px] gap-3 border-t bg-white p-4 shadow-lg lg:static lg:rounded-xl lg:border lg:shadow-none" style={{ bottom: `calc(${keyboardOffset}px + env(safe-area-inset-bottom))` }}>
+          <div className="entry-actions fixed inset-x-0 z-40 mx-auto flex max-w-[760px] gap-3 border-t bg-white p-4 shadow-lg lg:static lg:rounded-[10px] lg:border lg:shadow-none" style={{ bottom: `calc(${keyboardOffset}px + env(safe-area-inset-bottom))` }}>
             <Button type="button" variant="outline" onClick={() => window.history.back()}>Batal</Button>
             <Button type="submit" form="transaction-entry" size="lg" className="flex-1" disabled={save.isPending}><Save aria-hidden="true" />{save.isPending ? "Menyimpan…" : "Simpan"}</Button>
           </div>

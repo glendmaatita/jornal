@@ -206,7 +206,7 @@ export function SelectField({
             {displayText}
           </span>
           <ChevronDown
-            className={cn("size-4 shrink-0 transition-transform duration-150", open ? "rotate-180 text-[#16579d]" : "text-muted-foreground")}
+            className={cn("size-4 shrink-0 transition-transform duration-150", open ? "rotate-180 text-[var(--brand-blue)]" : "text-muted-foreground")}
             aria-hidden="true"
           />
         </button>
@@ -256,7 +256,7 @@ export function SelectField({
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  {isSelected && <Check className="size-4 shrink-0 text-[#16579d]" aria-hidden="true" />}
+                  {isSelected && <Check className="size-4 shrink-0 text-[var(--brand-blue)]" aria-hidden="true" />}
                 </div>
               )
             })}

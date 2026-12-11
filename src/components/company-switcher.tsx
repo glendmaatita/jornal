@@ -48,7 +48,7 @@ export function CompanySwitcher() {
         searchPlaceholder="Cari company…"
         options={options}
         className="w-40 max-w-full"
-        shellClassName="!min-h-8 !rounded-full !px-3 !py-0 text-xs font-semibold"
+        shellClassName="!min-h-8 !rounded-[10px] !px-3 !py-0 text-xs font-semibold"
       />
     </div>
   )

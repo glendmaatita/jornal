@@ -42,7 +42,7 @@ export function MoreMenu({
     return () => window.removeEventListener("keydown", onKey)
   }, [open])
 
-  const itemClass = "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[15px] font-semibold transition-colors hover:bg-[var(--background)] sm:py-2.5 sm:text-sm"
+  const itemClass = "flex w-full items-center gap-3 rounded-[10px] px-3 py-3 text-left text-[15px] font-semibold transition-colors hover:bg-[var(--background)] sm:py-2.5 sm:text-sm"
 
   return (
     <>
@@ -66,7 +66,7 @@ export function MoreMenu({
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="absolute inset-x-0 bottom-0 mx-auto max-w-[600px] rounded-t-2xl bg-white p-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:top-[54px] sm:right-[max(20px,calc((100vw-1200px)/2+20px))] sm:bottom-auto sm:w-64 sm:rounded-2xl sm:border sm:border-[#e4e8ed] sm:p-2 sm:shadow-[0_12px_40px_rgb(27_29_77/0.16)]"
+            className="absolute inset-x-0 bottom-0 mx-auto max-w-[600px] rounded-t-[10px] bg-white p-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:top-[54px] sm:right-[max(20px,calc((100vw-1200px)/2+20px))] sm:bottom-auto sm:w-64 sm:rounded-[10px] sm:border sm:border-[var(--hairline)] sm:p-2 sm:shadow-[0_12px_40px_rgb(27_29_77/0.16)]"
           >
             <div className="mb-1 flex items-center justify-between px-3 pt-1 sm:hidden">
               <span className="text-xs font-semibold uppercase tracking-wide text-[var(--body-text)]">Menu</span>
@@ -91,7 +91,7 @@ export function MoreMenu({
                 )
               })}
             </nav>
-            <div className="my-1.5 border-t border-[#e4e8ed]" />
+            <div className="my-1.5 border-t border-[var(--hairline)]" />
             <button type="button" onClick={() => { onTogglePrivacy(); setOpen(false) }} className={itemClass} aria-pressed={privacy}>
               {privacy ? <EyeOff className="size-[20px] shrink-0" aria-hidden="true" /> : <Eye className="size-[20px] shrink-0" aria-hidden="true" />}
               {privacy ? "Tampilkan nominal" : "Sembunyikan nominal"}

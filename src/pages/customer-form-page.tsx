@@ -133,8 +133,8 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
         <h1 className="flex items-center gap-2 text-2xl"><HeadingIcon className="size-5 text-primary" aria-hidden="true" />{customerId ? "Edit pelanggan" : "Tambah pelanggan"}</h1>
         <p className="text-sm text-muted-foreground">Informasi kontak, alamat, dan pajak pelanggan.</p>
       </div>
-      {error && <p className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{error}</p>}
-      {notice && <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800" role="status">{notice}</p>}
+      {error && <p className="flex items-start gap-2 rounded-[10px] bg-red-50 p-3 text-sm text-red-700"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{error}</p>}
+      {notice && <p className="rounded-[10px] bg-blue-50 p-3 text-sm text-blue-800" role="status">{notice}</p>}
       <Card>
         <CardContent className="grid gap-4 p-4">
           <h2 className="flex items-center gap-2 font-semibold"><Contact className="size-4 text-primary" aria-hidden="true" />Informasi Kontak</h2>
@@ -151,7 +151,7 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
             {field("postalCode", "Kode pos", Hash)}
           </div>
           <h2 className="mt-2 flex items-center gap-2 font-semibold"><Hash className="size-4 text-primary" aria-hidden="true" />Informasi Pajak</h2>
-          <label className="flex items-center gap-3 rounded-xl border p-3 text-sm font-medium">
+          <label className="flex items-center gap-3 rounded-[10px] border p-3 text-sm font-medium">
             <input type="checkbox" checked={form.pkpStatus} onChange={(event) => { userEditedDraft.current = true; setForm((current) => ({ ...current, pkpStatus: event.target.checked })) }} />
             Pelanggan berstatus PKP
           </label>
@@ -159,7 +159,7 @@ export function CustomerFormPage({ customerId, returnTo }: { customerId?: string
             {field("npwp", "NPWP", Hash, true)}
             <div className="space-y-2">
               <label htmlFor="customer-npwp-file" className="flex items-center gap-2 text-sm font-medium"><FileUp className="size-4" aria-hidden="true" />Upload dokumen NPWP <span className="text-red-600">*</span></label>
-              <input id="customer-npwp-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="block w-full rounded-xl border p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-1.5" onChange={(event) => {
+              <input id="customer-npwp-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="block w-full rounded-[10px] border p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-1.5" onChange={(event) => {
                 const file = event.target.files?.[0] || null
                 if (file && (file.size > 2_097_152 || !["application/pdf", "image/jpeg", "image/png"].includes(file.type))) { setError("Dokumen NPWP harus PDF, JPG, atau PNG, maksimal 2 MB."); event.target.value = ""; setNpwpFile(null); return }
                 setError(""); setNpwpFile(file)

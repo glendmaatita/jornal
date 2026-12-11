@@ -37,7 +37,7 @@ export function DocumentReviewPage({ documentId }: { documentId: string }) {
 
   return <div className="space-y-4 pb-8">
     <header><h1 className="flex items-center gap-2 text-2xl"><ScanSearch className="size-5 text-primary" aria-hidden="true" />Review Dokumen</h1><p className="text-sm text-muted-foreground">{document.filename} · {document.status}</p></header>
-    {message && <p className="rounded-xl bg-white p-3 text-sm">{message}</p>}
+    {message && <p className="rounded-[10px] bg-white p-3 text-sm">{message}</p>}
     {previewUrl ? <AttachmentPreview name={document.filename} url={previewUrl} mimeType={document.mimeType} /> : <Card><CardContent className="p-8 text-center"><FileText className="mx-auto mb-2 size-7 text-muted-foreground" aria-hidden="true" />Pratinjau dokumen tidak tersedia.</CardContent></Card>}
     <Button className="w-full" disabled={busy || job?.status === "RUNNING" || job?.status === "QUEUED" || document.status === "LINKED"} onClick={() => void scan()}><Sparkles />{job?.status === "RUNNING" || job?.status === "QUEUED" ? "AI sedang membaca…" : "Baca dengan AI"}</Button>
     {job?.errorCode && <p className="text-sm text-red-700">AI gagal: {job.errorCode}. Input manual tetap tersedia.</p>}

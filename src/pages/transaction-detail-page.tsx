@@ -91,7 +91,7 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
       {auditMode && <AuditReadOnlyNotice />}
       <Card className="mt-3">
         <CardContent className="p-6">
-          <label className="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border bg-secondary/40 p-3 text-sm">
+          <label className="mb-5 flex cursor-pointer items-start gap-3 rounded-[10px] border bg-secondary/40 p-3 text-sm">
             <input type="checkbox" className="mt-1 size-4" checked={markAudit.isPending ? markAudit.variables === true : transaction.auditIncluded === true} disabled={!writable || markAudit.isPending} onChange={(event) => markAudit.mutate(event.target.checked)} />
             <span><strong className="block">Masukkan ke pembukuan audit</strong><span className="text-xs text-muted-foreground">Transaksi ini tetap tercatat di pembukuan aktual.</span></span>
           </label>
@@ -153,7 +153,7 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
             )}
             <div className="flex flex-col gap-1.5 pt-1 sm:flex-row sm:gap-3">
               <dt className="text-muted-foreground sm:w-36 sm:shrink-0">Perlakuan pajak</dt>
-              <dd className="flex-1 rounded-xl bg-secondary/60 p-3 text-xs leading-relaxed">
+              <dd className="flex-1 rounded-[10px] bg-secondary/60 p-3 text-xs leading-relaxed">
                 {TAX_TREATMENTS[transaction.taxClassification]}
               </dd>
             </div>
