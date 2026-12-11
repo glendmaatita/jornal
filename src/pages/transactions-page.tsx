@@ -5,11 +5,12 @@ import { auditBookCsv } from "@/lib/audit-book"
 import { useMemo, useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate, useSearch } from "@tanstack/react-router"
-import { RefreshCw, Search, ShieldQuestion, ReceiptText } from "lucide-react"
+import { RefreshCw, Search, ShieldQuestion, ReceiptText, Plus } from "lucide-react"
 
 import { TransactionItem } from "@/components/transaction-item"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button-variants"
 import { Card, CardContent } from "@/components/ui/card"
 import { DateField } from "@/components/ui/date-field"
 import { SelectField } from "@/components/ui/select-field"
@@ -18,7 +19,7 @@ import { categoriesForKind } from "@/lib/categories"
 import { formatGroupLabel, parseAmountInput, todayIsoDate } from "@/lib/format"
 import { queryKeys, useTransactions } from "@/lib/queries"
 import { refreshPocketBaseFromServer } from "@/lib/pocketbase-sync"
-import { isCompanyWritable, resolveReview, setTransactionAuditIncluded } from "@/lib/store"
+import { isCompanyWritable, resolveReview } from "@/lib/store"
 import type { TransactionClassification, TransactionDirection } from "@/lib/types"
 import { CLASSIFICATION_LABELS } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -74,12 +75,6 @@ export function TransactionsPage() {
   const [reviewOnly, setReviewOnly] = usePageState("transactions", "review", false)
   const [visibleCount, setVisibleCount] = useState(100)
   const [refreshing, setRefreshing] = useState(false)
-  const [manageAudit, setManageAudit] = useState(false)
-  const markAudit = useMutation({
-    mutationFn: async ({ id, included }: { id: string; included: boolean }) => { if (!writable) throw new Error("Beralih ke buku aktual untuk menandai transaksi."); return setTransactionAuditIncluded(id, included) },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.transactions }),
-  })
-
   useRememberScroll("transactions", !isPending)
   const [filtersOpen, setFiltersOpen] = useState(() => Boolean(categoryId || classification || dateRange || amountRange || reviewOnly))
   const filterCount = [categoryId, classification, dateRange?.start || dateRange?.end, amountRange?.min || amountRange?.max, reviewOnly].filter(Boolean).length
@@ -180,7 +175,16 @@ export function TransactionsPage() {
 
   return (
     <div className="space-y-3 pb-8">
-      <header><h1 className="text-xl font-semibold">Transaksi</h1><p className="text-sm text-muted-foreground">Cari dan tinjau transaksi pada pembukuan aktif.</p></header>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">Transaksi</h1>
+          <p className="text-sm text-muted-foreground">Cari dan tinjau transaksi pada pembukuan aktif.</p>
+        </div>
+        {writable && <Link to="/add" className={buttonVariants()}>
+          <Plus className="size-4" aria-hidden="true" />
+          Catat transaksi
+        </Link>}
+      </header>
       {auditMode && <AuditReadOnlyNotice />}
       {filterError && <p role="alert" className="rounded-xl border border-destructive/30 bg-white p-3 text-sm text-destructive">{filterError}</p>}
       {search.saved && !auditMode && <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Transaksi tersimpan.<Link to="/transactions/$transactionId" params={{ transactionId: search.saved }} className="font-semibold underline">Lihat transaksi</Link></p>}
@@ -309,8 +313,6 @@ export function TransactionsPage() {
         anchor.click()
         window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       }}>Ekspor transaksi audit · CSV</Button>}
-      {!isReviewMode && writable && <Button variant="outline" size="sm" aria-pressed={manageAudit} onClick={() => setManageAudit((value) => !value)}>{manageAudit ? "Selesai menandai audit" : "Kelola tanda audit"}</Button>}
-      {markAudit.isError && <p role="alert" className="text-sm text-destructive">{markAudit.error.message}</p>}
       {!isReviewMode &&
         grouped.map(([date, items]) => (
           <section key={date}>
@@ -320,10 +322,7 @@ export function TransactionsPage() {
             <Card>
               <CardContent className="divide-y divide-border/40 p-2">
                 {items.map((transaction) => (
-                  <div key={transaction.id} className="flex items-center gap-1">
-                    {manageAudit && <input type="checkbox" className="ml-2 size-4 shrink-0" aria-label={`Audit: ${transaction.description || transaction.id}`} checked={markAudit.isPending && markAudit.variables?.id === transaction.id ? markAudit.variables.included : transaction.auditIncluded === true} disabled={markAudit.isPending} onChange={(event) => markAudit.mutate({ id: transaction.id, included: event.target.checked })} />}
-                    <div className="min-w-0 flex-1"><TransactionItem transaction={transaction} /></div>
-                  </div>
+                  <TransactionItem key={transaction.id} transaction={transaction} />
                 ))}
               </CardContent>
             </Card>
