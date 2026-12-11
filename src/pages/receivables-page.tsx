@@ -20,9 +20,9 @@ export function ReceivablesPage() {
     <div className="space-y-4 pb-8">
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={() => window.history.back()}><ArrowLeft aria-hidden="true" />Kembali</Button>
-        {writable && <Link to="/add" search={{ receivable: "new" }} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] teofin-gradient px-3 text-sm font-semibold text-white"><Plus className="size-4" />Piutang baru</Link>}
+        {writable && <Link to="/add" search={{ receivable: "new" }} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] brand-fill px-3 text-sm font-semibold text-white"><Plus className="size-4" />Piutang baru</Link>}
       </div>
-      <Card className="bg-[linear-gradient(135deg,#1b1d4d_0%,#16579d_100%)] text-white shadow-[0_12px_32px_rgb(27_29_77/0.22)]">
+      <Card className="bg-[var(--main-dark)] text-white shadow-[0_12px_32px_rgb(27_29_77/0.22)]">
         <CardContent className="p-5"><p className="flex items-center gap-1.5 text-xs font-semibold tracking-[1.5px] text-white/70 uppercase"><HandCoins className="size-4" aria-hidden="true" />Total piutang berjalan</p><p className="mt-1 text-3xl font-bold tabular-nums">{formatRupiah(total)}</p><p className="mt-1 text-xs text-white/70">{open.length} orang/transaksi masih menunggak</p></CardContent>
       </Card>
       {receivables.length === 0 ? <Card className="border-dashed"><CardContent className="p-8 text-center"><HandCoins className="mx-auto mb-2 size-7 text-muted-foreground" aria-hidden="true" /><p className="text-sm text-muted-foreground">Belum ada piutang.</p>{writable && <Link to="/add" search={{ receivable: "new" }} className="mt-3 inline-block text-sm font-semibold text-[var(--link)]">Catat uang yang dipinjamkan</Link>}</CardContent></Card> : (

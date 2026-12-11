@@ -6,7 +6,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "teofin-gradient text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)] hover:brightness-[1.04]",
+          "brand-fill text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)] hover:brightness-[1.04]",
         secondary: "bg-[var(--soft-blue)] text-[var(--main-dark)] border border-[var(--border)] hover:brightness-[0.98]",
         outline: "border border-[var(--border)] bg-white hover:bg-[var(--soft-blue)] hover:text-[var(--main-dark)]",
         ghost: "hover:bg-white hover:text-[var(--main-dark)]",

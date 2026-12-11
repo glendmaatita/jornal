@@ -77,7 +77,7 @@ export function ForecastPage() {
               className={cn(
                 "rounded-[10px] border px-2.5 py-1 text-xs font-medium transition-colors",
                 horizonDays === horizon.days
-                  ? "teofin-gradient border-transparent text-white"
+                  ? "brand-fill border-transparent text-white"
                   : "border-border bg-card text-muted-foreground",
               )}
             >

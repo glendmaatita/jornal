@@ -73,7 +73,7 @@ export function GeneralJournalPage() {
     <fieldset disabled={exporting} className="space-y-3">
       <legend className="sr-only">Periode jurnal</legend>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Pilih periode jurnal">
-        {([{ value: "week", label: "Minggu ini" }, { value: "month", label: "Bulan ini" }, { value: "custom", label: "Rentang khusus" }] as const).map((option) => <button key={option.value} type="button" aria-pressed={preset === option.value} onClick={() => { setPreset(option.value); setVisibleCount(100); setExportError("") }} className={cn("rounded-[10px] border px-3 py-2 text-sm font-semibold", preset === option.value ? "teofin-gradient border-transparent text-white" : "bg-white")}>{option.label}</button>)}
+        {([{ value: "week", label: "Minggu ini" }, { value: "month", label: "Bulan ini" }, { value: "custom", label: "Rentang khusus" }] as const).map((option) => <button key={option.value} type="button" aria-pressed={preset === option.value} onClick={() => { setPreset(option.value); setVisibleCount(100); setExportError("") }} className={cn("rounded-[10px] border px-3 py-2 text-sm font-semibold", preset === option.value ? "brand-fill border-transparent text-white" : "bg-white")}>{option.label}</button>)}
       </div>
       {preset === "custom" && <div className="grid gap-3 sm:grid-cols-2"><DateField label="Dari" value={custom.start} onChange={(start) => { setCustom((range) => ({ ...range, start })); setVisibleCount(100) }} /><DateField label="Sampai" value={custom.end} onChange={(end) => { setCustom((range) => ({ ...range, end })); setVisibleCount(100) }} /></div>}
     </fieldset>

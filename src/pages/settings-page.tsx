@@ -350,7 +350,7 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Bagian Pengaturan">{[{ key: "profile", label: "Dasar" }, { key: "finance", label: "Keuangan" }, { key: "automation", label: "Otomatisasi" }, { key: "data", label: "Data" }].map((item) => <button key={item.key} type="button" aria-pressed={section === item.key} onClick={() => setSection(item.key)} className={`min-h-10 rounded-[10px] border border-transparent px-4 py-2 text-sm font-semibold ${section === item.key ? "teofin-gradient text-white" : "bg-white"}`}>{item.label}</button>)}</nav>
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Bagian Pengaturan">{[{ key: "profile", label: "Dasar" }, { key: "finance", label: "Keuangan" }, { key: "automation", label: "Otomatisasi" }, { key: "data", label: "Data" }].map((item) => <button key={item.key} type="button" aria-pressed={section === item.key} onClick={() => setSection(item.key)} className={`min-h-10 rounded-[10px] border border-transparent px-4 py-2 text-sm font-semibold ${section === item.key ? "brand-fill text-white" : "bg-white"}`}>{item.label}</button>)}</nav>
       {section === "profile" && <AuditModeSetting />}
       {auditMode && <p className="rounded-[10px] bg-secondary p-3 text-sm">Pengaturan keuangan audit hanya untuk dilihat. Nonaktifkan Pembukuan audit pada bagian Dasar untuk mengubah data.</p>}
       <fieldset disabled={auditMode} className="space-y-4">

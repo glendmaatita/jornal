@@ -78,7 +78,7 @@ export function HomePage() {
       {safeToSpend && (
         <Link to="/safe-to-spend" className="block" aria-label="Lihat rincian Safe To Spend">
           <Card
-            className="bg-[linear-gradient(135deg,#1b1d4d_0%,#16579d_100%)] text-white shadow-[0_12px_32px_rgb(27_29_77/0.22)] transition-transform active:scale-[0.99]"
+            className="bg-[var(--main-dark)] text-white shadow-[0_12px_32px_rgb(27_29_77/0.22)] transition-transform active:scale-[0.99]"
           >
             <CardContent className="p-5">
               <div className="flex items-start justify-between gap-3">

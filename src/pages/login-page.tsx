@@ -64,7 +64,7 @@ export function LoginPage() {
           type="button"
           onClick={() => void handleGoogleLogin()}
           disabled={pending}
-          className="teofin-gradient mt-8 flex h-[50px] w-full items-center justify-center gap-3 rounded-[10px] px-4 text-[15px] font-semibold text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)] transition-[filter] hover:brightness-[1.04] disabled:opacity-60"
+          className="brand-fill mt-8 flex h-[50px] w-full items-center justify-center gap-3 rounded-[10px] px-4 text-[15px] font-semibold text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)] transition-[filter] hover:brightness-[1.04] disabled:opacity-60"
         >
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white">
             <GoogleIcon />

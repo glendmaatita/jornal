@@ -30,7 +30,7 @@ export function AppLoadingScreen({
         <h1 className="mt-6 text-xl tracking-tight text-[var(--main-dark)]">{title}</h1>
         <p className="mt-2 t14">{message}</p>
         <span className="mt-5 block h-1.5 w-28 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden="true">
-          <span className="teofin-gradient block h-full w-1/2 animate-[pulse_1.2s_ease-in-out_infinite] rounded-full" />
+          <span className="brand-fill block h-full w-1/2 animate-[pulse_1.2s_ease-in-out_infinite] rounded-full" />
         </span>
       </div>
     </main>

@@ -219,7 +219,7 @@ function BottomNav({ pathname, readOnly, auditMode }: { pathname: string; readOn
               <button
                 type="button"
                 onClick={() => setQuickAddOpen(true)}
-                className="teofin-gradient absolute -top-7 grid size-[52px] place-items-center rounded-full text-white shadow-[0_10px_24px_rgb(22_87_157/0.32)] transition-transform active:scale-95"
+                className="brand-fill absolute -top-7 grid size-[52px] place-items-center rounded-full text-white shadow-[0_10px_24px_rgb(22_87_157/0.32)] transition-transform active:scale-95"
                 aria-label="Buat baru"
                 aria-haspopup="dialog"
                 aria-expanded={quickAddOpen}
@@ -290,5 +290,5 @@ function TabLink({
 }
 
 function DesktopNav({ pathname }: { pathname: string }) {
-  return <aside className="fixed bottom-5 top-[70px] z-20 hidden w-[212px] rounded-[10px] border bg-white p-3 lg:block" style={{ left: "max(20px, calc((100vw - 1200px) / 2 + 20px))" }}><p className="px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ruang kerja</p><nav className="space-y-1" aria-label="Navigasi utama desktop">{([...tabs, { to: "/journal", label: "Jurnal Umum", icon: BookOpen, exact: false }, { to: "/accounts", label: "Rekening", icon: ArrowLeftRight, exact: false }, { to: "/settings", label: "Pengaturan", icon: MenuIcon, exact: false }] as const).map((tab) => <Link key={tab.to} to={tab.to} aria-current={(pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "page" : undefined} className={cn("flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-medium", (pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "teofin-gradient text-white" : "hover:bg-secondary")}><tab.icon className="size-4" aria-hidden="true" />{tab.label}</Link>)}</nav></aside>
+  return <aside className="fixed bottom-5 top-[70px] z-20 hidden w-[212px] rounded-[10px] border bg-white p-3 lg:block" style={{ left: "max(20px, calc((100vw - 1200px) / 2 + 20px))" }}><p className="px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ruang kerja</p><nav className="space-y-1" aria-label="Navigasi utama desktop">{([...tabs, { to: "/journal", label: "Jurnal Umum", icon: BookOpen, exact: false }, { to: "/accounts", label: "Rekening", icon: ArrowLeftRight, exact: false }, { to: "/settings", label: "Pengaturan", icon: MenuIcon, exact: false }] as const).map((tab) => <Link key={tab.to} to={tab.to} aria-current={(pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "page" : undefined} className={cn("flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-medium", (pathname === tab.to || tab.to === "/reports" && ["/insights", "/forecast", "/safe-to-spend"].includes(pathname)) ? "brand-fill text-white" : "hover:bg-secondary")}><tab.icon className="size-4" aria-hidden="true" />{tab.label}</Link>)}</nav></aside>
 }

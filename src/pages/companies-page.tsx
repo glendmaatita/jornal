@@ -114,7 +114,7 @@ export function CompaniesPage() {
     <div className="space-y-4 pb-8">
       <div className="flex items-center justify-between gap-3">
         <div><h1 className="flex items-center gap-2 text-2xl tracking-tight"><Building2 className="size-5 text-primary" aria-hidden="true" />Company</h1><p className="mt-1 text-sm text-muted-foreground">Setiap company memiliki pembukuan terpisah.</p></div>
-        {multiCompanyCreationEnabled && <Link to="/companies/new" onClick={() => rememberCompanyCreationReturn()} className="inline-flex h-10 items-center gap-2 rounded-[10px] teofin-gradient px-4 text-sm font-semibold text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)]"><Plus className="size-4" />Tambah</Link>}
+        {multiCompanyCreationEnabled && <Link to="/companies/new" onClick={() => rememberCompanyCreationReturn()} className="inline-flex h-10 items-center gap-2 rounded-[10px] brand-fill px-4 text-sm font-semibold text-white shadow-[0_6px_18px_rgb(22_87_157/0.22)]"><Plus className="size-4" />Tambah</Link>}
       </div>
       {accessEnded && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-800" role="status">Akses ke company sebelumnya sudah berakhir. Pilih company lain atau buat company baru.</p>}
       {(message || error) && <p className="rounded-[10px] bg-red-50 p-3 text-sm text-red-700" role="alert">{message || String(error)}</p>}

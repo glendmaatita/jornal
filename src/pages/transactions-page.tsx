@@ -412,7 +412,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       onClick={onClick}
       className={cn(
         "h-10 shrink-0 rounded-[10px] border px-3 text-sm font-medium transition-colors",
-        active ? "teofin-gradient border-transparent text-white" : "border-transparent bg-white text-[var(--body-text)] hover:text-foreground",
+        active ? "brand-fill border-transparent text-white" : "border-transparent bg-white text-[var(--body-text)] hover:text-foreground",
       )}
     >
       {children}
